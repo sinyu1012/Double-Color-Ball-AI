@@ -1,6 +1,19 @@
 {
-  "last_updated": "2026-12-08T03:17:27Z",
+  "last_updated": "2026-12-09T00:28:10Z",
   "data": [
+    {
+      "period": "26141",
+      "red_balls": [
+        "10",
+        "15",
+        "20",
+        "28",
+        "32",
+        "33"
+      ],
+      "blue_ball": "01",
+      "date": "2026-12-08"
+    },
     {
       "period": "26140",
       "red_balls": [
@@ -2616,10 +2629,10 @@
     }
   ],
   "next_draw": {
-    "next_period": "26141",
-    "next_date": "2026-12-08",
-    "next_date_display": "2026年12月08日",
-    "weekday": "周二",
+    "next_period": "26142",
+    "next_date": "2026-12-10",
+    "next_date_display": "2026年12月10日",
+    "weekday": "周四",
     "draw_time": "21:15"
   }
 }
