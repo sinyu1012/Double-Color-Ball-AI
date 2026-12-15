@@ -244,3 +244,7 @@ export AI_BASE_URL="https://your-api-endpoint.com/v1"  # 可选，有默认值
 ## 📧 反馈与支持
 
 如有问题或建议，欢迎提交 Issue 或 Pull Request。
+
+## 正式站点与数据同步
+
+正式入口 https://ssq.sinyu1012.cn/ 。旧 Vercel 地址仅做跳转。服务器每小时校验 GitHub main 分支的四个公开 JSON 文件并原子更新，校验失败继续使用上一版。页面仅记录匿名访问，不采集用户输入。
