@@ -1,0 +1,30 @@
+name: Second prize coverage audit
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Generate AI Prediction"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest test_second_prize
+      - run: python second_prize.py --portfolio data/ai_predictions.json > audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: second-prize-audit
+          path: audit.json
+          retention-days: 30
