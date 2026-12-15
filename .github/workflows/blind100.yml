@@ -1,0 +1,42 @@
+name: Fixed 20 vs 20 blind trial
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['blind100/lock.json', 'blind100/tally.py', '.github/workflows/blind100.yml']
+  workflow_run:
+    workflows: ["Update Lottery Data"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+concurrency:
+  group: fixed-blind-100
+  cancel-in-progress: false
+
+jobs:
+  tally:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest test_blind100
+      - name: Read official draws and score locked entries
+        run: |
+          python blind100/tally.py
+          cat blind100/README.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve the ledger
+        run: |
+          git add -- blind100/README.md blind100/draws.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: 更新固定二十组百期盲测记录"
+          git push origin HEAD:main
