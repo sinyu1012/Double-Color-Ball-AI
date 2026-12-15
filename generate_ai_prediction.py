@@ -19,15 +19,16 @@ API_KEY = os.environ.get("AI_API_KEY")
 MODELS = [
     {"id": "gpt-4o", "name": "GPT-4o", "model_id": "gpt-4o"},
     {"id": "claude-sonnet-4-6", "name": "Claude Sonnet 4.6", "model_id": "claude-sonnet-4-6"},
-    {"id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash", "model_id": "gemini-3.6-flash", "timeout": 180.0},
-    {"id": "deepseek-chat", "name": "DeepSeek Chat", "model_id": "deepseek-chat"},
+    {"id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash", "model_id": "gemini-3.8-flash", "timeout": 180.0},
+    {"id": "deepseek-v4-flash", "name": "DeepSeek V4 Flash", "model_id": "deepseek-v4-flash"},
 ]
 SCRIPT_DIR = Path(__file__).resolve().parent
 LOTTERY_HISTORY_FILE = SCRIPT_DIR / "data/lottery_history.json"
 AI_PREDICTIONS_FILE = SCRIPT_DIR / "data/ai_predictions.json"
 PREDICTIONS_HISTORY_FILE = SCRIPT_DIR / "data/predictions_history.json"
 PROMPT_FILE = SCRIPT_DIR / "doc/prompt4.0.md"
-GENERATOR_VERSION = "4.1"
+GENERATOR_VERSION = "4.2"
+MIN_MODELS = 2
 
 
 class PredictionValidationError(ValueError):
@@ -290,25 +291,67 @@ def _ensure_before_draw(predictions):
         raise PredictionValidationError("已到开奖时间，停止保存本期预测，请先更新真实开奖数据")
 
 
-def _validate_complete_prediction(predictions):
-    if not isinstance(predictions, dict) or predictions.get("status") != "complete":
-        raise PredictionValidationError("拒绝保存未完整生成的预测")
+def _matches_model(model, config, period, draw_date, plan=None):
+    if not _valid_saved_model(model):
+        return False
+    return (
+        model["model_id"] == config["model_id"]
+        and model.get("validation_status") == "passed"
+        and model.get("target_period") == period and model.get("prediction_date") == draw_date
+        and model.get("requested_model") == config["id"] and model["model_name"] == config["name"]
+        and all(group["strategy"] == STRATEGIES[group["group_id"]]
+                and 0 < len(group["description"]) <= 100
+                and (plan is None or group in plan["options"][group["group_id"]])
+                for group in model["predictions"])
+    )
+
+
+def _validate_publishable(predictions):
+    if not isinstance(predictions, dict):
+        raise PredictionValidationError("非法预测文档")
     period, draw_date = predictions.get("target_period"), predictions.get("prediction_date")
     _prediction_cutoff(period, draw_date)
     models = predictions.get("models")
-    expected = {model["model_id"]: model for model in MODELS}
-    if (not isinstance(models, list) or len(models) != len(expected)
-            or any(not _valid_saved_model(model) for model in models)
-            or {model["model_id"] for model in models} != set(expected)):
-        raise PredictionValidationError("拒绝保存缺失、重复或不合法的模型结果")
+    expected = {m["model_id"]: m for m in MODELS}
+    if not isinstance(models, list) or len(models) < MIN_MODELS:
+        raise PredictionValidationError("通过校验的模型不足，保留原预测")
+    seen = set()
     for model in models:
-        config = expected[model["model_id"]]
-        if (model.get("validation_status") != "passed" or model.get("target_period") != period
-                or model.get("prediction_date") != draw_date or model.get("requested_model") != config["id"]
-                or model.get("model_name") != config["name"]
-                or any(group["strategy"] != STRATEGIES[group["group_id"]]
-                       or not 0 < len(group["description"]) <= 100 for group in model["predictions"])):
-            raise PredictionValidationError("拒绝保存校验状态、策略或模型元数据不一致的预测")
+        if not _valid_saved_model(model):
+            raise PredictionValidationError("模型预测结构非法")
+        mid = model["model_id"]
+        if mid in seen or mid not in expected or not _matches_model(model, expected[mid], period, draw_date):
+            raise PredictionValidationError("模型重复、未配置或校验信息不一致")
+        seen.add(mid)
+    missing = [mid for mid in expected if mid not in seen]
+    if predictions.get("status") != ("partial" if missing else "complete") or predictions.get("failures") != missing:
+        raise PredictionValidationError("缺失模型与发布状态不一致")
+
+
+def checkpoint_path():
+    return Path(AI_PREDICTIONS_FILE).parent / ".prediction-cache" / "progress.json"
+
+
+def _resume(source, target, plan):
+    if not source.exists():
+        return {}
+    try:
+        doc = json.loads(source.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return {}
+    if not isinstance(doc, dict) or not isinstance(doc.get("models"), list):
+        return {}
+    if any(doc.get(k) != target[k] for k in ("target_period", "prediction_date", "input_fingerprint")):
+        return {}
+    configs = {m["model_id"]: m for m in MODELS}
+    valid = {}
+    for m in doc["models"]:
+        if not _valid_saved_model(m):
+            continue
+        cfg = configs.get(m["model_id"])
+        if cfg and _matches_model(m, cfg, target["target_period"], target["prediction_date"], plan):
+            valid[m["model_id"]] = m
+    return valid
 
 
 def generate_predictions():
@@ -325,45 +368,55 @@ def generate_predictions():
 
     plan = build_prediction_plan(history)
     fingerprint = _input_fingerprint(lottery_data, template)
-    if Path(AI_PREDICTIONS_FILE).exists():
-        existing = json.loads(Path(AI_PREDICTIONS_FILE).read_text(encoding="utf-8"))
-        if (existing.get("target_period") == target_period and existing.get("input_fingerprint") == fingerprint
-                and existing.get("prediction_date") == target_date):
-            try:
-                _validate_complete_prediction(existing)
-            except ValueError:
-                pass
-            else:
-                raise AlreadyGenerated(f"第 {target_period} 期相同输入的完整预测已存在，无需再次调用模型")
-
+    target = {"target_period": target_period, "prediction_date": target_date,
+              "input_fingerprint": fingerprint, "generator_version": GENERATOR_VERSION}
+    cache = checkpoint_path()
+    published = _resume(Path(AI_PREDICTIONS_FILE), target, plan)
+    if len(published) == len(MODELS):
+        current = json.loads(Path(AI_PREDICTIONS_FILE).read_text(encoding="utf-8"))
+        _validate_publishable(current)
+        raise AlreadyGenerated(f"第 {target_period} 期完整预测已存在，无需再次调用模型")
+    ready = _resume(cache, target, plan)
+    ready.update(published)
     prompt = template.format(target_period=target_period, target_date=target_date, candidate_plan=format_plan(plan))
-    client = get_openai_client()
-    models, failures = [], []
+    client, diagnostics = None, []
     try:
         for config in MODELS:
+            mid = config["model_id"]
+            if mid in ready:
+                print(f"复用第 {target_period} 期已通过校验的 {mid}")
+                continue
+            _ensure_before_draw(target)
+            if client is None:
+                client = get_openai_client()
             try:
                 model = call_ai_model_with_retry(client, config, prompt, plan)
-                model["target_period"], model["prediction_date"] = target_period, target_date
-                models.append(model)
-                print(f"  ✅ {config['name']} 5 组候选全部通过校验", flush=True)
+                model.update(target_period=target_period, prediction_date=target_date)
+                if not _matches_model(model, config, target_period, target_date, plan):
+                    raise PredictionValidationError("模型未通过候选复核")
             except Exception as error:
                 detail = _format_api_error(error)
+                diagnostics.append(f"{mid}: {detail}")
                 print(f"  ❌ {config['name']}：{detail}", flush=True)
-                status = getattr(error, "status_code", None)
-                if status in (401, 403):
-                    raise RuntimeError(f"API 鉴权失败（{status}），请检查 AI_API_KEY/AI_BASE_URL；{detail}") from error
-                failures.append(f"{config['id']}: {detail}")
+                continue
+            _ensure_before_draw(target)
+            ready[mid] = model
+            cache.parent.mkdir(exist_ok=True)
+            atomic_write_json(cache, {**target, "models": list(ready.values())})
+            print(f"  ✅ {config['name']} 5 组候选全部通过校验", flush=True)
     finally:
         close = getattr(client, "close", None)
         if callable(close):
             close()
-    if failures or len(models) != len(MODELS):
-        raise RuntimeError("模型未全部成功，保留已有预测：" + "; ".join(failures))
+    if len(ready) < MIN_MODELS:
+        raise RuntimeError(f"第 {target_period} 期仅 {len(ready)} 个模型成功，保留已有预测：" + "; ".join(diagnostics))
+    missing = [c["model_id"] for c in MODELS if c["model_id"] not in ready]
+    if missing and published == ready:
+        return json.loads(Path(AI_PREDICTIONS_FILE).read_text(encoding="utf-8"))
     return {
-        "prediction_date": target_date, "target_period": target_period,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "generator_version": GENERATOR_VERSION, "input_fingerprint": fingerprint,
-        "status": "complete", "failures": [], "models": models,
+        **target, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "status": "partial" if missing else "complete", "failures": missing,
+        "models": [ready[c["model_id"]] for c in MODELS if c["model_id"] in ready],
     }
 
 
@@ -426,7 +479,7 @@ def archive_old_prediction(lottery_data):
         model["best_group"], model["best_hit_count"] = best["group_id"], best["hit_result"]["total_hits"]
     record = {"prediction_date": old.get("prediction_date"), "target_period": period,
               "actual_result": actual, "models": archived}
-    for key in ("generated_at", "generator_version", "input_fingerprint"):
+    for key in ("generated_at", "generator_version", "input_fingerprint", "status", "failures"):
         if key in old:
             record[key] = old[key]
     records.insert(0, record)
@@ -434,7 +487,7 @@ def archive_old_prediction(lottery_data):
 
 
 def save_predictions(predictions):
-    _validate_complete_prediction(predictions)
+    _validate_publishable(predictions)
     _ensure_before_draw(predictions)
     path = Path(AI_PREDICTIONS_FILE)
     if path.exists():
@@ -450,11 +503,19 @@ def main():
         predictions = generate_predictions()
         if not predictions:
             raise RuntimeError("未生成有效预测")
-        _validate_complete_prediction(predictions)
+        _validate_publishable(predictions)
         _ensure_before_draw(predictions)
-        archive_old_prediction(load_lottery_history())
-        save_predictions(predictions)
-        print(f"✅ 第 {predictions['target_period']} 期 {len(predictions['models'])} 个模型全部通过校验并保存")
+        current = Path(AI_PREDICTIONS_FILE)
+        if not current.exists() or json.loads(current.read_text(encoding="utf-8")) != predictions:
+            archive_old_prediction(load_lottery_history())
+            save_predictions(predictions)
+        count = len(predictions["models"])
+        print(f"第 {predictions['target_period']} 期已保存 {count}/{len(MODELS)} 个模型")
+        if predictions["failures"]:
+            print("::warning::部分模型未通过，缺少 " + ", ".join(predictions["failures"]))
+            if os.getenv("GITHUB_OUTPUT"):
+                with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                    print("partial=true", file=f)
         return 0
     except AlreadyGenerated as message:
         print(f"ℹ️ {message}")

@@ -91,6 +91,22 @@ function renderModelsGrid() {
 
     // 检测预测期号是否已开奖
     const targetPeriod = appData.aiPredictions.target_period;
+    const expected = appData.lotteryHistory?.next_draw?.next_period;
+    const { models, status, failures } = appData.aiPredictions;
+    const notices = [];
+    if (expected && expected !== targetPeriod) {
+        notices.push(`第 ${expected} 期预测尚未发布。下方为第 ${targetPeriod} 期记录。`);
+    }
+    if (status === 'partial' && Array.isArray(failures) && failures.length) {
+        notices.push(`第 ${targetPeriod} 期已有 ${models.length}/${models.length + failures.length} 个模型通过校验，缺少 ${failures.join('、')}。`);
+    }
+    if (notices.length) {
+        const note = document.createElement('div');
+        note.className = 'drawn-status-banner';
+        note.setAttribute('role', 'status');
+        note.textContent = notices.join(' ');
+        modelsGridEl.appendChild(note);
+    }
     const latestDraw = appData.lotteryHistory?.data?.[0];
     let actualResult = null;
 

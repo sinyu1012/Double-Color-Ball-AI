@@ -272,6 +272,7 @@ class PersistenceTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
         for patcher in (
             mock.patch.object(generator, "MODELS", [MODEL]),
+            mock.patch.object(generator, "MIN_MODELS", 1),
             mock.patch.object(generator, "get_now_shanghai",
                               return_value=datetime(2026, 9, 21, 12, tzinfo=ZoneInfo("Asia/Shanghai"))),
         ):
@@ -305,6 +306,7 @@ class PersistenceTests(unittest.TestCase):
         for name, result in replacements.items():
             stack.enter_context(mock.patch.object(generator, name, return_value=result))
         stack.enter_context(mock.patch.object(generator, "MODELS", fake_models))
+        stack.enter_context(mock.patch.object(generator, "MIN_MODELS", 2))
         return stack
 
     def test_successful_save_keeps_a_backup_of_previous_document(self):
@@ -476,6 +478,75 @@ class PersistenceTests(unittest.TestCase):
         self.assertIn("[REDACTED]", output)
         self.assertIn("param=model", output)
 
+    def four_models(self):
+        stack = self.generation_context()
+        generator.MODELS.extend({"id": mid, "model_id": mid, "name": mid} for mid in ("third", "fourth"))
+        self.outputs = self.directory / "outputs"
+        stack.enter_context(mock.patch.dict(generator.os.environ, {"GITHUB_OUTPUT": str(self.outputs)}))
+        self.calls = []
+        self.allowed = 2
+
+        def run(client, config, *args):
+            self.calls.append(config["id"])
+            if generator.MODELS.index(config) >= self.allowed:
+                raise RuntimeError("offline failure")
+            result = copy.deepcopy(prediction_document()["models"][0])
+            result.update(model_id=config["model_id"], model_name=config["name"], requested_model=config["id"])
+            return result
+
+        stack.enter_context(mock.patch.object(generator, "call_ai_model_with_retry", side_effect=run))
+
+    def test_publish_two_and_resume_from_public_file(self):
+        self.four_models()
+        self.assertEqual(generator.main(), 0)
+        doc = json.loads(self.current.read_text())
+        self.assertEqual((doc["status"], len(doc["models"]), doc["failures"]), ("partial", 2, ["third", "fourth"]))
+        self.assertEqual(self.outputs.read_text(), "partial=true\n")
+        self.assertEqual(len(json.loads(self.archive.read_text())["predictions_history"]), 1)
+        generator.checkpoint_path().unlink()
+        self.calls.clear()
+        with mock.patch.object(generator, "save_predictions") as save:
+            self.assertEqual(generator.main(), 0)
+            save.assert_not_called()
+        self.assertEqual(self.calls, ["third", "fourth"])
+        self.allowed = 3
+        self.assertEqual(generator.main(), 0)
+        self.assertEqual(json.loads(self.current.read_text())["failures"], ["fourth"])
+        self.allowed = 4
+        self.calls.clear()
+        self.assertEqual(generator.main(), 0)
+        self.assertEqual(self.calls, ["fourth"])
+        self.assertEqual(json.loads(self.current.read_text())["status"], "complete")
+        self.assertEqual(len(json.loads(self.archive.read_text())["predictions_history"]), 1)
+
+    def test_single_success_checkpoint_only(self):
+        self.four_models()
+        self.allowed = 1
+        before = (self.current.read_bytes(), self.archive.read_bytes())
+        self.assertEqual(generator.main(), 1)
+        self.assertEqual(before, (self.current.read_bytes(), self.archive.read_bytes()))
+        self.assertEqual(len(json.loads(generator.checkpoint_path().read_text())["models"]), 1)
+        self.calls.clear()
+        self.allowed = 2
+        self.assertEqual(generator.main(), 0)
+        self.assertEqual(self.calls, ["second-model", "third", "fourth"])
+
+    def test_checkpoint_invalidated_by_prompt_change(self):
+        self.four_models()
+        self.assertEqual(generator.main(), 0)
+        self.calls.clear()
+        generator.load_prompt_template.return_value = "changed"
+        self.assertEqual(generator.main(), 0)
+        self.assertEqual(len(self.calls), 4)
+
+    def test_cutoff_blocks_publication_after_generation(self):
+        self.four_models()
+        result = generator.generate_predictions()
+        generator.get_now_shanghai.return_value = datetime(2026, 9, 22, 22, tzinfo=ZoneInfo("Asia/Shanghai"))
+        with self.assertRaises(generator.PredictionValidationError):
+            generator.save_predictions(result)
+        self.assertEqual(json.loads(self.current.read_text()), self.original)
+
     def test_successful_same_input_rerun_is_idempotent_without_another_api_call(self):
         self.generation_context()
 
@@ -512,7 +583,7 @@ class OfflineIntegrationTests(unittest.TestCase):
         def respond(**kwargs):
             self.assertIn(lottery["next_draw"]["next_period"], kwargs["messages"][1]["content"])
             self.assertIn("双色球候选组合选择 v4.0", kwargs["messages"][1]["content"])
-            self.assertEqual(kwargs["timeout"], 180.0 if kwargs["model"] == "gemini-3.6-flash" else 60.0)
+            self.assertEqual(kwargs["timeout"], 180.0 if kwargs["model"] == "gemini-3.8-flash" else 60.0)
             payload = json.dumps({"selections": choices})
             return SimpleNamespace(model=kwargs["model"] + "-resolved", choices=[
                 SimpleNamespace(message=SimpleNamespace(content="```json\n" + payload + "\n```")),
@@ -532,7 +603,7 @@ class OfflineIntegrationTests(unittest.TestCase):
             self.assertEqual(generator.main(), 0)
             saved = json.loads(current.read_text(encoding="utf-8"))
             self.assertEqual(saved["status"], "complete")
-            self.assertEqual(saved["generator_version"], "4.1")
+            self.assertEqual(saved["generator_version"], "4.2")
             claude = next(model for model in saved["models"] if model["model_id"].startswith("claude-"))
             self.assertEqual(claude["model_name"], "Claude Sonnet 4.6")
             self.assertEqual(claude["requested_model"], "claude-sonnet-4-6")
