@@ -1,0 +1,76 @@
+.archive {margin:0;background:#f4f7fb;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#132544}
+.archive main {max-width:930px;margin:auto;padding:22px 14px}
+.archive nav,.track-head,.pick,.track-filters {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.archive nav {margin:0 0 18px}
+.archive a,#performance a,#performance button {color:#1d55b3;text-decoration:none;font-weight:650}
+.archive a:hover,#performance a:hover,#performance button:hover {text-decoration:underline}
+.archive .panel,#performance {box-sizing:border-box;min-width:0;margin:0 0 20px;padding:clamp(14px,3vw,28px);background:var(--card-bg,#fff);color:var(--foreground,#132544);border:1px solid var(--border,#dbe4f0);border-radius:18px;box-shadow:0 4px 18px #203a6307}
+.archive h1,.archive h2,#performance h2,#performance h3 {line-height:1.35;margin:4px 0 12px;letter-spacing:-.02em}
+.archive h1 {font-size:clamp(22px,4vw,31px)}
+.archive h2,#performance h2 {font-size:22px}
+.archive small,#performance small {font-size:13px;font-weight:650;color:#2563eb}
+.archive p,#performance p,.archive footer {margin:10px 0;font-size:14px;line-height:1.75;color:#52657e}
+.archive summary,#performance summary {cursor:pointer;font-size:15px;font-weight:650;padding:12px 0}
+.archive .entry,#performance details {border-top:1px solid var(--border,#e6edf5);margin-top:10px}
+.orbs {display:flex;gap:clamp(4px,1vw,10px);margin:18px 0;align-items:center}
+.orb {display:grid;place-items:center;width:clamp(30px,8vw,46px);aspect-ratio:1;border-radius:50%;font-weight:750;font-size:clamp(15px,3vw,20px);background:#d93650;color:white;font-variant-numeric:tabular-nums}
+.orb.blue {background:#2462cb;margin-left:4px}
+.orb.dim {background:#eef2f7;color:#586780}
+.orb.blue.dim {background:#deebff;color:#265ca6}
+.pick {justify-content:flex-start;font-size:14px;gap:12px 24px;border-top:1px solid #eef2f7;padding:9px 0}
+.pick .orbs {margin:0;gap:5px}
+.pick .orb {width:30px;font-size:14px}
+.prizes,.issues,#trackStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.prizes div,.issues a,#trackStats div {background:var(--background,#f4f7fb);border-radius:12px;padding:14px;font-size:14px}
+.prizes b,.issues time,#trackStats strong {display:block}
+.issues a {display:grid;grid-template-columns:1fr auto;align-items:center}
+.issues time {grid-row:2;font-size:13px;color:#64748b}
+.issues span {grid-column:2;grid-row:1/3;font-size:12px}
+.issues a[data-real="1"] {background:#e8f2ff}
+.archive .panel:has(#verified:checked) a[data-real="0"] {display:none}
+#performance {scroll-margin-top:88px}
+.track-filters {justify-content:flex-start;margin:12px 0}
+#performance select {border:1px solid var(--border);background:var(--background);color:inherit;font:inherit;font-size:14px;border-radius:10px;max-width:100%;padding:8px}
+.track-scroll {overflow:auto;max-width:100%;margin-bottom:20px}
+#performance table {border-collapse:separate;border-spacing:0;width:100%;text-align:right;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+#performance td,#performance th {padding:10px;border-bottom:1px solid var(--border)}
+#performance tr>:first-child {text-align:left;position:sticky;left:0;background:var(--card-bg)}
+#performance tr.chosen td {background:#e8f2ff;color:#18325a}
+#performance button {background:none;border:0;font:inherit;font-weight:650;cursor:pointer}
+#trackStats {grid-template-columns:repeat(4,minmax(0,1fr))}
+#trackStats strong {font-size:clamp(19px,3vw,26px);margin-top:5px;overflow-wrap:anywhere}
+.track-graph {height:245px;position:relative}
+@media(max-width:680px){
+ .prizes,.issues,#trackStats {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .issues a {display:block;padding:12px}
+ .pick {gap:5px 10px}
+ .pick .orbs {order:-1;flex-basis:100%}
+ #performance tr>:first-child {white-space:normal;min-width:88px;max-width:110px}
+ #performance td,#performance th {padding:9px 7px;font-size:13px}
+ .track-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #performance .track-filters select {width:100%;font-size:13px;padding:7px 4px}
+ #trackCohort {grid-column:1/-1;grid-row:2}
+ #performance .track-scroll {background:linear-gradient(90deg,transparent 97%,#eef3fb)}
+ .track-graph {height:200px}
+ .archive nav {font-size:14px}
+}
+@media(max-width:600px){
+ #performance table:has(#trackRows) {display:block}
+ #performance table:has(#trackRows) thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #trackRows {display:block;background:var(--card-bg)}
+ #performance #trackRows tr {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+    border-top:1px solid var(--border);font-size:13px
+ }
+ #performance #trackRows tr td {border:0;position:static;text-align:center;padding:3px 0;min-width:0;max-width:none}
+ #performance #trackRows td:first-child {grid-area:1/1/2/3;text-align:left;padding:7px 0 0 5px}
+ #performance #trackRows td:nth-child(2) {grid-area:1/3/2/4;padding-top:7px}
+ #trackRows td:nth-child(2)::after {content:' 期'}
+ #performance #trackRows td:nth-child(6) {grid-area:1/4/2/5;font-weight:700;padding-top:7px}
+ #trackRows td:nth-child(n+3):not(:nth-child(6))::before {display:block;font-size:11px;color:#52657e}
+ #trackRows td:nth-child(3)::before {content:'组均红球'}
+ #trackRows td:nth-child(4)::before {content:'蓝球命中'}
+ #trackRows td:nth-child(5)::before {content:'中奖组数'}
+ #trackRows td:nth-child(7)::before {content:'回报率'}
+ #performance #trackRows td:nth-child(6) {font-size:12px;white-space:normal;overflow-wrap:anywhere}
+}

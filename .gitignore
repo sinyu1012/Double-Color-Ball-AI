@@ -44,3 +44,4 @@ Thumbs.db
 .claude/settings.local.json
 
 /data/.prediction-cache/
+/dist/

@@ -36,12 +36,17 @@ async function initApp() {
 // 加载所有数据
 async function loadAllData() {
     try {
-        const [lotteryHistory, aiPredictions, predictionsHistory] = await Promise.all([
+        const [lotteryHistory, aiPredictions, predictionsHistory, official] = await Promise.all([
             DataLoader.loadLotteryHistory(),
             DataLoader.loadPredictions(),
-            DataLoader.loadPredictionsHistory()
+            DataLoader.loadPredictionsHistory(),
+            fetch('/draws/latest.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => [])
         ]);
 
+        for (const draw of official) {
+            if (!lotteryHistory.data.some(r => r.period === draw.period)) lotteryHistory.data.push(draw);
+        }
+        lotteryHistory.data.sort((a,b) => b.period.localeCompare(a.period));
         appData.lotteryHistory = lotteryHistory;
         appData.aiPredictions = aiPredictions;
         appData.predictionsHistory = predictionsHistory;
@@ -56,14 +61,16 @@ function renderHeroBanner() {
     if (!appData.lotteryHistory || !appData.aiPredictions) return;
 
     const nextDraw = appData.lotteryHistory.next_draw;
+    const latest = appData.lotteryHistory.data[0];
+    const settled = latest && latest.period >= nextDraw.next_period;
 
     // 更新期号
     const heroPeriodEl = document.getElementById('heroPeriod');
-    if (heroPeriodEl) heroPeriodEl.textContent = nextDraw.next_period;
+    if (heroPeriodEl) heroPeriodEl.textContent = settled ? latest.period : nextDraw.next_period;
 
     // 更新日期显示
     const heroDateDisplayEl = document.getElementById('heroDateDisplay');
-    if (heroDateDisplayEl) heroDateDisplayEl.textContent = nextDraw.next_date_display;
+    if (heroDateDisplayEl) heroDateDisplayEl.textContent = settled ? latest.date : nextDraw.next_date_display;
 
     // 更新开奖时间
     const heroDrawTimeEl = document.getElementById('heroDrawTime');
@@ -75,6 +82,12 @@ function renderHeroBanner() {
 
     // 倒计时 (可选功能)
     const heroCountdownEl = document.getElementById('heroCountdown');
+    if (settled) {
+        document.querySelector('.hero-title-gradient').textContent = '已开奖';
+        document.querySelector('.hero-badge-tag').textContent = '开奖结果';
+        heroCountdownEl.textContent = latest.red_balls.join(' ') + ' + ' + latest.blue_ball;
+        return;
+    }
     if (heroCountdownEl) {
         const daysUntil = calculateDaysUntil(nextDraw.next_date);
         heroCountdownEl.textContent = daysUntil > 0 ? `距离开奖仅剩 ${daysUntil} 天` : '即将开奖';
@@ -156,7 +169,7 @@ function createDrawnStatusBanner(actualResult) {
 // 渲染历史标签页
 function renderHistoryTab() {
     // 渲染准确度图表
-    renderAccuracyChart();
+    if (typeof Chart !== 'undefined') renderAccuracyChart();
 
     // 渲染准确度卡片
     renderAccuracyCards();
@@ -800,7 +813,7 @@ function handleTabSwitch(tabName, navItems) {
     });
 
     // 如果切换到分析Tab，渲染所有图表
-    if (tabName === 'analysis') {
+    if (tabName === 'analysis' && typeof Chart !== 'undefined') {
         // 延迟渲染以确保canvas可见
         setTimeout(() => renderAllAnalysisCharts(), 100);
     }
@@ -817,6 +830,7 @@ function hideLoadingScreen() {
 
     if (mainApp) {
         mainApp.style.display = 'block';
+        if (location.hash === '#performance') document.getElementById('performance')?.scrollIntoView();
     }
 }
 

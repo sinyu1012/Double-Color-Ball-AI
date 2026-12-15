@@ -1,0 +1,38 @@
+name: Build draw archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['draw_archive.py', 'data/draw_prizes.json', 'js/results.js', 'css/results.css', 'index.html', '.github/workflows/draw-archive.yml']
+  workflow_run:
+    workflows: ["Update Lottery Data", "Generate AI Prediction"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+concurrency:
+  group: draw-archive-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest test_draw_archive
+      - run: node test_results.js && node test_arena.js
+      - run: python draw_archive.py --site --refresh --dest dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssq-static
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error

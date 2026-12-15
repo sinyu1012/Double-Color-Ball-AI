@@ -398,7 +398,10 @@ const Components = {
         // 期号
         const periodCell = document.createElement('td');
         periodCell.className = 'period-cell';
-        periodCell.textContent = draw.period;
+        const periodLink = document.createElement('a');
+        periodLink.href = '/draws/20' + draw.period + '/';
+        periodLink.textContent = draw.period;
+        periodCell.appendChild(periodLink);
         row.appendChild(periodCell);
 
         // 日期
