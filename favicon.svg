@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>双色球</title>
+  <defs>
+    <radialGradient id="red" cx="30%" cy="23%" r="80%">
+      <stop stop-color="#ff7860"/>
+      <stop offset=".6" stop-color="#f3333f"/>
+      <stop offset="1" stop-color="#bf1133"/>
+    </radialGradient>
+    <radialGradient id="blue" cx="30%" cy="23%" r="80%">
+      <stop stop-color="#56c2ff"/>
+      <stop offset=".6" stop-color="#2572fa"/>
+      <stop offset="1" stop-color="#163fca"/>
+    </radialGradient>
+  </defs>
+  <g stroke="white" stroke-width="3">
+    <circle cx="24" cy="24" r="22" fill="url(#red)"/>
+    <circle cx="43" cy="43" r="19" fill="url(#blue)"/>
+  </g>
+  <path d="M11 21q2-8 10-10M33 41q1-6 8-8" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+</svg>
