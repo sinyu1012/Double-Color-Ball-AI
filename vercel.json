@@ -31,17 +31,18 @@
     {
       "source": "/",
       "destination": "https://ssq.sinyu1012.cn/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/index.html",
       "destination": "https://ssq.sinyu1012.cn/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/:path*",
       "destination": "https://ssq.sinyu1012.cn/:path*",
-      "permanent": false
+      "permanent": true
     }
-  ]
+  ],
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- vercel.json"
 }
