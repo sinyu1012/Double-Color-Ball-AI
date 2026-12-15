@@ -8,6 +8,8 @@
 
 ## ✨ 主要特性
 
+- [5.0 独立预测实验](AI_PREDICTION_GUIDE.md) · 四模型原选、程序穷举、随机基准与共同期排行榜
+
 - 🎨 现代化 UI 设计，支持亮色/暗色主题切换
 - 📊 历史开奖数据展示
 - 🤖 多 AI 模型预测结果对比
@@ -83,7 +85,7 @@ Double-Color-Ball-AI/
 │   ├── fetch_lottery_history.py   # 数据爬取脚本
 │   └── lottery_data.json          # 原始爬取数据
 ├── doc/
-│   └── prompt.md                  # AI 预测 Prompt 模板
+│   └── prompt5.0.md               # 当前预测实验模板
 ├── generate_ai_prediction.py      # 🆕 AI 预测自动生成脚本
 ├── add_gpt5_prediction.py         # 辅助脚本：添加历史预测
 ├── start_server.sh                # 启动脚本 (macOS/Linux)

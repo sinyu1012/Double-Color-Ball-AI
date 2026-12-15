@@ -569,6 +569,62 @@ class PersistenceTests(unittest.TestCase):
         self.assertEqual(self.current.read_bytes(), before)
 
 
+class ExperimentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.lottery = generator.load_lottery_history()
+        cls.plan = generator.build_prediction_plan(cls.lottery["data"])
+
+    def test_multiple_blue_choices_and_grounded_windows(self):
+        for candidates in self.plan["options"].values():
+            self.assertGreater(len({c["blue_ball"] for c in candidates}), 1)
+        payload = json.loads(generator.format_plan(self.plan))
+        self.assertEqual(payload["windows"], [10, 30, 50, 100])
+        self.assertEqual(payload["counts"]["blue"]["01"], [
+            sum(d["blue_ball"] == "01" for d in self.lottery["data"][:w]) for w in payload["windows"]])
+
+    def test_invalid_observation_cannot_enter_history(self):
+        candidate = self.plan["options"][1][0]
+        note = dict(hypothesis="none", color="blue", ball=candidate["blue_ball"], window=10, check_window=30)
+        for changes in [dict(ball="00"), dict(hypothesis="guaranteed"), dict(window=30), dict(window=True)]:
+            with self.assertRaises(ValueError):
+                generator.experiment.observation({**note, **changes}, candidate, self.plan)
+
+    def test_optimizer_prefers_distinct_blues_and_canonical_tie(self):
+        plan = make_plan()
+        plan["options"][1][0]["blue_ball"] = "02"
+        # Isolate the blue constraint without introducing a red collision with group 2.
+        plan["options"][1][1]["red_balls"][-1] = "32"
+        best = generator.experiment.optimal_groups(plan["options"])
+        self.assertEqual(best[0]["candidate_id"], "g1-c2")
+        self.assertEqual(best[1]["candidate_id"], "g2-c1")
+        self.assertEqual(generator.experiment.coverage(best)["blue_count"], 5)
+
+    def test_random_baseline_is_repeatable_and_period_specific(self):
+        controls = generator.experiment.controls
+        plan = make_plan()
+        sample = controls(plan, "26110")[-1]
+        self.assertTrue(generator._valid_saved_model(sample))
+        self.assertEqual(sample, controls(plan, "26110")[-1])
+        self.assertNotEqual(sample, controls(plan, "26111")[-1])
+
+    def test_regular_prize_tiers(self):
+        prize = generator.experiment.prize
+        self.assertEqual([prize(n, True) for n in range(7)], [6, 6, 6, 5, 4, 3, 1])
+        self.assertEqual([prize(n, False) for n in range(7)], [0, 0, 0, 0, 5, 4, 2])
+
+    def test_existing_legacy_draw_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            current = Path(directory) / "current.json"
+            target = self.lottery["next_draw"]
+            current.write_text(json.dumps(dict(target_period=target["next_period"], generator_version="4.2")))
+            stack.enter_context(mock.patch.object(generator, "AI_PREDICTIONS_FILE", current))
+            stack.enter_context(mock.patch.object(generator, "get_now_shanghai",
+                return_value=datetime.fromisoformat(target["next_date"]).replace(tzinfo=ZoneInfo("Asia/Shanghai"))))
+            with self.assertRaises(generator.AlreadyGenerated):
+                generator.generate_predictions()
+
+
 class OfflineIntegrationTests(unittest.TestCase):
     def test_real_rules_prompt_and_sdk_response_reach_atomic_save_and_skip_rerun(self):
         lottery = generator.load_lottery_history()
@@ -578,11 +634,12 @@ class OfflineIntegrationTests(unittest.TestCase):
             candidate = next(candidate for candidate in candidates
                              if tuple(candidate["red_balls"]) not in used)
             used.add(tuple(candidate["red_balls"]))
-            choices.append({"group_id": gid, "candidate_id": candidate["candidate_id"]})
+            choices.append({"hypothesis": "none", "color": "red", "ball": candidate["red_balls"][0],
+                            "window": 10, "check_window": 30, "group_id": gid, "candidate_id": candidate["candidate_id"]})
 
         def respond(**kwargs):
             self.assertIn(lottery["next_draw"]["next_period"], kwargs["messages"][1]["content"])
-            self.assertIn("双色球候选组合选择 v4.0", kwargs["messages"][1]["content"])
+            self.assertIn("双色球独立预测实验 v5.0", kwargs["messages"][1]["content"])
             self.assertEqual(kwargs["timeout"], 180.0 if kwargs["model"] == "gemini-3.8-flash" else 60.0)
             payload = json.dumps({"selections": choices})
             return SimpleNamespace(model=kwargs["model"] + "-resolved", choices=[
@@ -603,7 +660,14 @@ class OfflineIntegrationTests(unittest.TestCase):
             self.assertEqual(generator.main(), 0)
             saved = json.loads(current.read_text(encoding="utf-8"))
             self.assertEqual(saved["status"], "complete")
-            self.assertEqual(saved["generator_version"], "4.2")
+            self.assertEqual(saved["generator_version"], "5.0")
+            self.assertEqual([m["model_id"] for m in saved["controls"]], ["algorithm", "random"])
+            for model in saved["models"]:
+                self.assertTrue(generator.experiment.verify_observations(model, plan))
+            invalid = copy.deepcopy(saved)
+            invalid["controls"].pop()
+            with self.assertRaises(generator.PredictionValidationError):
+                generator.save_predictions(invalid)
             claude = next(model for model in saved["models"] if model["model_id"].startswith("claude-"))
             self.assertEqual(claude["model_name"], "Claude Sonnet 4.6")
             self.assertEqual(claude["requested_model"], "claude-sonnet-4-6")
@@ -619,6 +683,16 @@ class OfflineIntegrationTests(unittest.TestCase):
             self.assertEqual(client.chat.completions.create.call_count, len(generator.MODELS))
             get_client.assert_called_once()
             client.close.assert_called_once()
+            actual = dict(lottery["data"][0], period=saved["target_period"], date=saved["prediction_date"])
+            generator.archive_old_prediction({"data": [actual]})
+            record = json.loads(archive.read_text())["predictions_history"][0]
+            self.assertEqual(len(record["controls"]), 2)
+            for control in record["controls"]:
+                for group in control["predictions"]:
+                    self.assertIn("prize_tier", group["hit_result"])
+            for model in record["models"]:
+                for note in model["observations"].values():
+                    self.assertEqual(note["ball_hit"], note["ball"] in actual["red_balls"])
 
 
 if __name__ == "__main__":

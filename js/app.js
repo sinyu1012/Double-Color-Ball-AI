@@ -17,6 +17,8 @@ async function initApp() {
 
         // 渲染UI
         renderHeroBanner();
+        Arena.mount([...(appData.predictionsHistory?.predictions_history || []), appData.aiPredictions],
+            appData.lotteryHistory.data);
         renderModelsGrid();
         renderHistoryTab();
 
@@ -122,7 +124,7 @@ function renderModelsGrid() {
     }
 
     // 渲染每个模型
-    appData.aiPredictions.models.forEach(model => {
+    [...models, ...(appData.aiPredictions.controls || [])].forEach(model => {
         const modelCard = Components.createModelCard(model, actualResult);
         modelsGridEl.appendChild(modelCard);
     });

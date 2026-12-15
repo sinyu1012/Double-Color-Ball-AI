@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """基于已验证候选生成下一期预测；失败时不覆盖已有预测。"""
 import copy
+import experiment
 import hashlib
 import json
 import os
@@ -26,8 +27,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LOTTERY_HISTORY_FILE = SCRIPT_DIR / "data/lottery_history.json"
 AI_PREDICTIONS_FILE = SCRIPT_DIR / "data/ai_predictions.json"
 PREDICTIONS_HISTORY_FILE = SCRIPT_DIR / "data/predictions_history.json"
-PROMPT_FILE = SCRIPT_DIR / "doc/prompt4.0.md"
-GENERATOR_VERSION = "4.2"
+PROMPT_FILE = SCRIPT_DIR / "doc/prompt5.0.md"
+GENERATOR_VERSION = "5.0"
 MIN_MODELS = 2
 
 
@@ -189,7 +190,7 @@ def _repair_prompt(plan, accepted, errors, previous, original_prompt):
     }
     return (
         original_prompt + "\n\n## 本次修复要求（输出范围以此处为准）\n"
-        "修正上次候选选择。只返回待修复组的 selections，每项仅含整数 group_id 与字符串 candidate_id。"
+        "修正上次候选选择。只返回待修复组的 selections，每项必须包含首次协议的所有假设、球号与窗口字段。"
         "本次 selections 必须恰好覆盖 pending_group_ids，不沿用首次请求中必须返回全部5组的要求。"
         "已锁定组不要重复返回；新选择的红球组合不得与锁定组或其他组相同。"
         "保留原始组合选择目标，把锁定组的红球和蓝球与待修复组一起作为完整5组进行比较；"
@@ -204,6 +205,7 @@ def call_ai_model_with_retry(client, model_config, prompt, plan, max_retries=2):
     if type(max_retries) is not int or not 0 <= max_retries <= 2:
         raise ValueError("max_retries 必须为 0、1 或 2")
     accepted, feedback, previous, response_model = {}, [], None, None
+    notes = {}
     for attempt in range(max_retries + 1):
         print(f"  ⏳ {model_config['name']} ({model_config['id']}) 请求 {attempt + 1}/{max_retries + 1}，"
               f"超时 {model_config.get('timeout', 60.0):g} 秒", flush=True)
@@ -215,6 +217,15 @@ def call_ai_model_with_retry(client, model_config, prompt, plan, max_retries=2):
                 response_model = payload.get("_response_model") or response_model
             pending = set(plan["options"]) - set(accepted)
             valid, feedback = resolve_selections(payload, plan, pending, accepted)
+            if "stats" in plan:
+                for gid, cid in list(valid.items()):
+                    candidate = next(c for c in plan["options"][gid] if c["candidate_id"] == cid)
+                    item = next(i for i in payload["selections"] if i["group_id"] == gid)
+                    try:
+                        notes[str(gid)] = experiment.observation(item, candidate, plan)
+                    except ValueError as exc:
+                        feedback.append(f"组{gid}: {exc}")
+                        del valid[gid]
             accepted.update(valid)
             if not feedback and len(accepted) == len(plan["options"]):
                 predictions = [
@@ -225,6 +236,8 @@ def call_ai_model_with_retry(client, model_config, prompt, plan, max_retries=2):
                     "model_id": model_config["model_id"], "model_name": model_config["name"],
                     "requested_model": model_config["id"], "response_model": response_model,
                     "validation_status": "passed", "predictions": predictions,
+                    "observations": notes, "coverage": experiment.coverage(predictions),
+                    "role": experiment.ROLES.get(model_config["model_id"], "独立观察"),
                 }
         except (json.JSONDecodeError, PredictionValidationError) as error:
             feedback = [f"输出必须是符合协议的 JSON：{error}"]
@@ -272,6 +285,7 @@ def _input_fingerprint(lottery_data, template):
     inputs = {
         "history": lottery_data["data"], "next_draw": lottery_data["next_draw"],
         "models": MODELS, "prompt": template, "version": GENERATOR_VERSION,
+        "experiment_hash": hashlib.sha256(Path(experiment.__file__).read_bytes()).hexdigest(),
         "rules_hash": hashlib.sha256(Path(rules_file).read_bytes()).hexdigest(),
     }
     return hashlib.sha256(json.dumps(inputs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -296,6 +310,9 @@ def _matches_model(model, config, period, draw_date, plan=None):
         return False
     return (
         model["model_id"] == config["model_id"]
+        and (plan is None or "stats" not in plan or
+             (experiment.verify_observations(model, plan)
+              and model.get("coverage") == experiment.coverage(model["predictions"])))
         and model.get("validation_status") == "passed"
         and model.get("target_period") == period and model.get("prediction_date") == draw_date
         and model.get("requested_model") == config["id"] and model["model_name"] == config["name"]
@@ -306,11 +323,22 @@ def _matches_model(model, config, period, draw_date, plan=None):
     )
 
 
+def _check_controls(document):
+    if document.get("generator_version") != "5.0":
+        return
+    controls = document.get("controls")
+    if (not isinstance(controls, list) or not all(_valid_saved_model(m) for m in controls)
+            or [m["model_id"] for m in controls] != ["algorithm", "random"]
+            or any(m.get("coverage") != experiment.coverage(m["predictions"]) for m in controls)):
+        raise PredictionValidationError("5.0 对照组缺失或无效，保留原始预测")
+
+
 def _validate_publishable(predictions):
     if not isinstance(predictions, dict):
         raise PredictionValidationError("非法预测文档")
     period, draw_date = predictions.get("target_period"), predictions.get("prediction_date")
     _prediction_cutoff(period, draw_date)
+    _check_controls(predictions)
     models = predictions.get("models")
     expected = {m["model_id"]: m for m in MODELS}
     if not isinstance(models, list) or len(models) < MIN_MODELS:
@@ -370,6 +398,12 @@ def generate_predictions():
     fingerprint = _input_fingerprint(lottery_data, template)
     target = {"target_period": target_period, "prediction_date": target_date,
               "input_fingerprint": fingerprint, "generator_version": GENERATOR_VERSION}
+    current_path = Path(AI_PREDICTIONS_FILE)
+    if current_path.exists():
+        previous = json.loads(current_path.read_text(encoding="utf-8"))
+        if (previous.get("target_period") == target_period and previous.get("generator_version")
+                and previous["generator_version"] != GENERATOR_VERSION):
+            raise AlreadyGenerated(f"第 {target_period} 期已登记旧版预测，下一期开始使用新版")
     cache = checkpoint_path()
     published = _resume(Path(AI_PREDICTIONS_FILE), target, plan)
     if len(published) == len(MODELS):
@@ -390,7 +424,8 @@ def generate_predictions():
             if client is None:
                 client = get_openai_client()
             try:
-                model = call_ai_model_with_retry(client, config, prompt, plan)
+                role = experiment.ROLES.get(mid, "独立观察")
+                model = call_ai_model_with_retry(client, config, f"本次角色：{role}\n{prompt}", plan)
                 model.update(target_period=target_period, prediction_date=target_date)
                 if not _matches_model(model, config, target_period, target_date, plan):
                     raise PredictionValidationError("模型未通过候选复核")
@@ -416,6 +451,7 @@ def generate_predictions():
     return {
         **target, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": "partial" if missing else "complete", "failures": missing,
+        "controls": experiment.controls(plan, target_period),
         "models": [ready[c["model_id"]] for c in MODELS if c["model_id"] in ready],
     }
 
@@ -424,6 +460,7 @@ def calculate_hit_result(prediction_group, actual_result):
     red_hits = [b for b in prediction_group["red_balls"] if b in actual_result["red_balls"]]
     blue_hit = prediction_group["blue_ball"] == actual_result["blue_ball"]
     return {"red_hits": red_hits, "red_hit_count": len(red_hits), "blue_hit": blue_hit,
+            "prize_tier": experiment.prize(len(red_hits), blue_hit),
             "total_hits": len(red_hits) + int(blue_hit)}
 
 
@@ -472,13 +509,21 @@ def archive_old_prediction(lottery_data):
     if not isinstance(models, list) or not models or not all(_valid_saved_model(m) for m in models):
         raise ValueError("旧预测号码/结构非法，停止覆盖以便人工核对")
     archived = copy.deepcopy(models)
-    for model in archived:
+    controls = copy.deepcopy(old.get("controls", []))
+    _check_controls(old)
+    for model in archived + controls:
         for group in model["predictions"]:
             group["hit_result"] = calculate_hit_result(group, actual)
+            note = model.get("observations", {}).get(str(group["group_id"]))
+            if note:
+                note["ball_hit"] = (note["ball"] in actual["red_balls"] if note["color"] == "red"
+                                    else note["ball"] == actual["blue_ball"])
         best = max(model["predictions"], key=lambda p: p["hit_result"]["total_hits"])
         model["best_group"], model["best_hit_count"] = best["group_id"], best["hit_result"]["total_hits"]
     record = {"prediction_date": old.get("prediction_date"), "target_period": period,
               "actual_result": actual, "models": archived}
+    if controls:
+        record["controls"] = controls
     for key in ("generated_at", "generator_version", "input_fingerprint", "status", "failures"):
         if key in old:
             record[key] = old[key]

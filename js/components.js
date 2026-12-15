@@ -108,9 +108,30 @@ const Components = {
 
         // 添加策略行
         const strategiesContainer = card.querySelector(`#strategies-${safeModelId}`);
+        if (model.coverage) {
+            const summary = document.createElement('p');
+            summary.className = 'arena-meta';
+            summary.textContent = (model.role || '对照组') + ' · 覆盖 ' + model.coverage.red_count +
+                ' 红 / ' + model.coverage.blue_count + ' 蓝';
+            strategiesContainer.appendChild(summary);
+        }
         model.predictions.forEach((prediction, index) => {
             const isBest = actualResult && prediction.group_id === bestGroupId;
-            strategiesContainer.appendChild(this.createStrategyRow(prediction, index === model.predictions.length - 1, actualResult, isBest));
+            const row = this.createStrategyRow(prediction, index === model.predictions.length - 1, actualResult, isBest);
+            const note = model.observations?.[prediction.group_id];
+            if (note) {
+                const detail = document.createElement('p');
+                detail.className = 'arena-meta';
+                const color = note.color === 'red' ? '红' : '蓝';
+                detail.textContent = note.label + ' · ' + color + note.ball + ' 近' + note.window +
+                    '期出现' + note.evidence + '次，近' + note.check_window + '期出现' + note.check_count + '次';
+                if (actualResult) {
+                    const hit = note.color === 'red' ? actualResult.red_balls.includes(note.ball) : actualResult.blue_ball === note.ball;
+                    detail.textContent += hit ? ' · 已出现' : ' · 未出现';
+                }
+                row.querySelector('.strategy-description').after(detail);
+            }
+            strategiesContainer.appendChild(row);
         });
 
         return card;
@@ -240,8 +261,9 @@ const Components = {
         const hitsList = document.createElement('div');
         hitsList.className = 'model-hits-list';
 
-        record.models.forEach((model, index) => {
-            hitsList.appendChild(this.createModelHitItem(model, index + 1, index === record.models.length - 1));
+        const entrants = [...record.models, ...(record.controls || [])];
+        entrants.forEach((model, index) => {
+            hitsList.appendChild(this.createModelHitItem(model, index + 1, index === entrants.length - 1));
         });
 
         card.appendChild(hitsList);
@@ -290,6 +312,15 @@ const Components = {
         const groupsContainer = item.querySelector(`#groups-${safeModelId}`);
         model.predictions.forEach(prediction => {
             groupsContainer.appendChild(this.createPredictionGroupRow(prediction));
+            const note = model.observations?.[prediction.group_id];
+            if (note) {
+                const summary = document.createElement('p');
+                summary.className = 'arena-meta';
+                summary.textContent = note.label + ' · ' + (note.color === 'red' ? '红' : '蓝') + note.ball +
+                    (note.ball_hit ? ' 已出现' : ' 未出现') + ' · ' + note.window + '期出现' + note.evidence +
+                    '次，' + note.check_window + '期出现' + note.check_count + '次';
+                groupsContainer.appendChild(summary);
+            }
         });
 
         return item;

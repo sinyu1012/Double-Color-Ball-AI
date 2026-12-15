@@ -22,11 +22,11 @@ Blue composite: count20 minmax*.30 + current/max_current*100*.30
 The cycle component is zero without any completed gap.
 
 Rank ties always use ascending ball numbers. Ranked pools are enumerated in
-lexicographic rank order, retaining the first eight valid *distinct red* sets.
+lexicographic rank order, diversifying eight sets from the first feasible pool.
 Heat/cycle start at their respective adjusted-score Top8, cold at Top12,
 composite at Top8. Balance starts with every count30=2..5 ball, ordered by
 distance from 3.5 then ball number, and expands by distance from the 2..5 band.
-Blue choices: heat maximizes count20 within omission 3..10; cold maximizes
+Blue ranking (rotate through up to eight eligible balls): heat maximizes count20 within omission 3..10; cold maximizes
 omission within 8..15; balance minimizes distance from count20=3 within 2..4;
 cycle minimizes absolute distance from mean completed omission. Empty blue
 pools expand by distance to their stated band (cold tries 3..20 first).
@@ -118,7 +118,7 @@ def _ball_stats(draws, color, maximum):
         gaps = [b - a - 1 for a, b in zip(positions, positions[1:])]
         stats[f"{number:02d}"] = {
             "counts": {str(window): sum(pos < window for pos in positions)
-                       for window in (5, 10, 20, 30)},
+                       for window in (5, 10, 20, 30, 50, 100) if window <= len(draws)},
             "current_omission": positions[0] if positions else len(draws),
             "omission_is_lower_bound": not positions,
             "previous_omission": gaps[0] if gaps else None,
@@ -189,8 +189,19 @@ def _red_candidates(ranking, initial_size, predicate):
         for candidate in candidates:
             if predicate(candidate):
                 found.append((tuple(sorted(candidate)), size))
-                if len(found) == OPTIONS_PER_GROUP:
-                    return found
+                if len(found) == 128:
+                    break
+        if len(found) >= OPTIONS_PER_GROUP:
+            # Keep the original top pick. Spread the remaining picks across the pool.
+            selected = [found.pop(0)]
+            while len(selected) < OPTIONS_PER_GROUP:
+                def overlap(item):
+                    counts = [len(set(item[0]).intersection(other)) for other, _ in selected]
+                    return max(counts), sum(n*n for n in counts)
+                choice = min(found, key=overlap)
+                found.remove(choice)
+                selected.append(choice)
+            return selected
     raise ValueError("完整红球候选池仍不足 8 个合法组合，停止生成；未放宽硬约束")
 
 
@@ -229,7 +240,12 @@ def _blue_choice(group_id, blue):
     else:
         eligible = balls
         key = lambda ball: (-blue[ball]["composite_score"], ball)
-    return min(eligible, key=key), adjustment
+    ranked = sorted(eligible, key=key)
+    # Preserve the preferred ball, allow alternatives even with a singleton pool.
+    if len(ranked) == 1:
+        ranked.extend(sorted(set(balls) - set(ranked), key=lambda b: (-blue[b]["composite_score"], b))[:3])
+        adjustment.append("蓝球原池仅1球，按综合分追加3球")
+    return ranked[:OPTIONS_PER_GROUP], adjustment
 
 
 def _description(group_id, reds, blue_ball, stats):
@@ -290,13 +306,14 @@ def build_prediction_plan(history: list) -> dict:
     }
     options = {}
     for group_id, (ranking, initial_size, predicate) in specifications.items():
-        blue_ball, blue_adjustments = _blue_choice(group_id, stats["blue"])
+        blues, blue_adjustments = _blue_choice(group_id, stats["blue"])
         try:
             choices = _red_candidates(ranking, initial_size, predicate)
         except ValueError as exc:
             raise ValueError(f"策略{group_id}：{exc}") from exc
         options[group_id] = []
         for index, (reds, pool_size) in enumerate(choices, 1):
+            blue_ball = blues[(index-1) % len(blues)]
             adjustments = list(blue_adjustments)
             if pool_size > initial_size:
                 rule = "按距30期出现2-5次区间的距离扩池" if group_id == 3 else "按策略得分降序扩池"
@@ -320,9 +337,13 @@ def build_prediction_plan(history: list) -> dict:
 
 
 def format_plan(plan: dict) -> str:
-    """Keep the full statistics in Python; send only grounded candidates to the model."""
+    """Compact, verifiable rows for the same windows across all models."""
+    windows = [w for w in (10, 30, 50, 100) if w <= plan["sources"]["history_count"]]
     compact = {
         "source": plan["sources"],
+        "windows": windows,
+        "counts": {color: {ball: [row["counts"][str(w)] for w in windows]
+                           for ball, row in plan["stats"][color].items()} for color in ("red", "blue")},
         "groups": [{"group_id": group_id, "strategy": STRATEGIES[group_id],
                     "candidates": [{key: value for key, value in candidate.items()
                                     if key not in ("group_id", "strategy")}

@@ -16,7 +16,7 @@
     <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20260922a">
+    <link rel="stylesheet" href="css/style.css?v=5.0">
     <script defer src="/visits.js"></script>
 </head>
 <body>
@@ -164,6 +164,30 @@
                         <p>每个模型从历史数据生成的候选中选出 5 组组合。至少 2 个模型通过校验后发布，未通过的模型会单独标明。开奖具有随机性，历史表现不能保证未来结果。</p>
                     </div>
                 </div>
+
+                <section class="arena" aria-labelledby="arenaTitle">
+                    <div class="arena-heading">
+                        <h3 id="arenaTitle">AI 与随机基准 · 5.0 排行榜</h3>
+                        <select id="arenaWindow" aria-label="排名统计范围">
+                            <option value="30">近 30 个共同期</option>
+                            <option value="100">近 100 个共同期</option>
+                            <option value="Infinity">全部共同期</option>
+                        </select>
+                    </div>
+                    <p id="arenaStatus" aria-live="polite"></p>
+                    <div class="arena-scroll">
+                        <table id="arenaTable" hidden>
+                            <thead><tr><th>参赛方</th><th>组均红球</th><th>蓝球命中率</th><th>至少 3 红</th>
+                            <th>比随机多中红球</th><th>差值 95% 区间</th><th>一至六等奖组数</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <details><summary>如何计分？</summary>
+                        四个模型、程序穷举和随机基准每期各五组。仅统计开奖前登记、六方齐全且已开奖的 5.0 记录，按每组平均命中红球数排序。
+                        两项命中率均以组为单位。差值按同期开奖配对，满 30 期后显示近似置信区间。仅统计常规奖级，不含特别奖。
+                        程序优化覆盖，随机基准从全号码空间抽取。历史排名不能证明未来优势。
+                    </details>
+                </section>
 
                 <!-- Models Grid -->
                 <div class="models-grid" id="modelsGrid"></div>
@@ -463,7 +487,8 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="js/data-loader.js?v=20251124c"></script>
-    <script src="js/components.js?v=20251124c"></script>
-    <script src="js/app.js?v=20261215b"></script>
+    <script src="js/components.js?v=5.0"></script>
+    <script src="js/arena.js?v=5.0"></script>
+    <script src="js/app.js?v=5.0"></script>
 </body>
 </html>
