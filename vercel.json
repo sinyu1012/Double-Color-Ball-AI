@@ -26,5 +26,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "https://ssq.sinyu1012.cn/",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://ssq.sinyu1012.cn/:path*",
+      "permanent": false
+    }
   ]
 }
