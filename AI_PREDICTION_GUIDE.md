@@ -2,6 +2,10 @@
 
 ## 二等奖覆盖审计
 
+`python red_set_audit.py` 生成独立的二十组诊断。工作流保存为 `red-sets.json`。其中 registered_trial 只读固定百期底表，计算所有重叠的完整十期窗口。窗口并不独立，只作描述，不改变盲测的预设检验与分段规则。
+
+exploratory_replay 仅作历史研究。用短期频率、长期频率和转移频率的正反方向共六个假设，根据过去完整六红组合的似然加权。动态规划精确计算无放回六元组分布的归一化系数并挑选前二十组。对照以相同蓝球随机抽取二十种不同红球组合。mean_red_log_gain_vs_uniform 是实际六红集合相对均匀分布的平均自然对数概率差，负值表示模型在该样本上的对数评分更低。每次从当前仓库数据重新热身，不能作为事前预测。没有任何结果回写正式预测或固定实验。
+
 运行 `python second_prize.py --portfolio data/ai_predictions.json`。只用标准库。Second prize coverage audit 在 main 的定时 Generate AI Prediction 成功后运行，也可手动执行。只读仓库，结果 audit.json 作为工件留存 30 天。不发布、不调用模型接口。
 
 - replay 使用当前开奖快照，热身 120 期后逐期先生成再学习。每期每套五组，滚动窗口可重叠。在线逻辑回归用快慢频率、遗漏和转移特征更新四个共享权重，组合取加性得分前五名。均匀对照共享五个蓝球。快照更新时热身期会滚动，重放不能用作开奖前登记。可传入 --history 指定同格式完整历史，并用 --start YYYY-MM-DD 限定计分起点。

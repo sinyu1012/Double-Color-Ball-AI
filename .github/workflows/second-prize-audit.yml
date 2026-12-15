@@ -21,10 +21,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m unittest test_second_prize
+      - run: python -m unittest test_second_prize test_red_set_audit
       - run: python second_prize.py --portfolio data/ai_predictions.json > audit.json
+      - run: python red_set_audit.py > red-sets.json
       - uses: actions/upload-artifact@v4
         with:
           name: second-prize-audit
-          path: audit.json
+          path: |
+            audit.json
+            red-sets.json
           retention-days: 30
