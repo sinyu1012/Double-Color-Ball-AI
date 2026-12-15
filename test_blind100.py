@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from datetime import date, timedelta
 
 from blind100 import tally as t
@@ -52,3 +53,11 @@ class BlindTest(unittest.TestCase):
         for line in ["01 02 03 04 05 05 08", "01 02 03 04 05 34 08", "01 02 03 04 05 06 00"]:
             with self.assertRaises(ValueError):
                 t.ticket(line)
+
+    def test_backup_parser_and_no_bypass_on_conflict(self):
+        fields = ["26144", *t.ANCHOR[2].split(), "2026-12-15"]
+        row = "<tr><!--<td>2</td>-->" + "".join(f"<td>{v}</td>" for v in fields) + "</tr>"
+        self.assertEqual(t.parse_chart(row), [t.ANCHOR])
+        with patch.object(t, "fetch", side_effect=ValueError("unstable pages")):
+            with self.assertRaises(ValueError):
+                t.source()

@@ -3,6 +3,8 @@ import hashlib
 import json
 import math
 import random
+import re
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -65,6 +67,28 @@ def fetch():
     raise ValueError("Incomplete official history")
 
 
+def parse_chart(html):
+    rows = []
+    clean = re.sub(r"<!--.*?-->", "", html, flags=re.S)
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", clean, re.S):
+        cols = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if len(cols) >= 9 and re.fullmatch(r"[0-9]{5}", cols[0]):
+            rows.append(["20" + cols[0], cols[-1], " ".join(cols[1:8])])
+    return sorted(rows)
+
+
+def source():
+    try:
+        return fetch(), "中国福彩网"
+    except (OSError, json.JSONDecodeError, UnicodeError) as error:
+        # No fallback for a draw conflict or an incomplete set of official pages.
+        print(f"::warning::CWL unavailable ({type(error).__name__}, HTTP {getattr(error, 'code', '-')})")
+    url = "https://datachart.500.com/ssq/history/newinc/history.php?start=26144&end=27999"
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(request, timeout=25) as response:
+        return parse_chart(response.read().decode("ascii", "ignore")), "500彩票网"
+
+
 def reconcile(rows, saved, today):
     if not rows or rows[0] != ANCHOR:
         raise ValueError("Missing pre-registration anchor")
@@ -103,7 +127,8 @@ def compare(pairs):
     return wins, losses, p, stable
 
 
-def report(arms, draws):
+def report(arms, draws, sources=None):
+    sources = sources or {}
     results = [[score(arm, ticket(row[2])) for arm in arms] for row in draws]
     n = len(results)
     pairs = [(x[0], y[0]) for x, y in results]
@@ -112,7 +137,7 @@ def report(arms, draws):
              f"已核验 **{n}/100 期**，起点为 2026145 期。"
              + (f"最新计入 {draws[-1][0]} 期。" if n else "等待首期开奖。"), "",
              "两边各固定 20 组，100 期内不换号、不补选。只使用同一组 6 红全中且蓝球未中的结果判定二等奖。", "",
-             "[锁定号码与规则](lock.json) · [逐期开奖底表](draws.json) · [中国福彩网](https://www.cwl.gov.cn/ygkj/wqkjgg/ssq/)", "",
+             "[锁定号码与规则](lock.json) · [逐期开奖底表](draws.json) · [中国福彩网](https://www.cwl.gov.cn/ygkj/wqkjgg/ssq/) · [500彩票网](https://datachart.500.com/ssq/history/newinc/history.php?start=26144&end=27999)", "",
              "| 方案 | 中二等奖期数 | 二等奖期率 | 中常规奖期数 | 组均红球 | 蓝球命中组数 |",
              "|---|---:|---:|---:|---:|---:|"]
     for j, name in enumerate(["5.0 去重组", "固定随机组"]):
@@ -139,8 +164,8 @@ def report(arms, draws):
                   "要求 p < 0.05 且前后各 50 期实验组的二等奖命中期数都更多。无独中期时 p 记为 1。"
                   "十期分段、常规一至六等奖、红蓝球命中仅作描述，不计特别奖。", "",
                   "## 逐期记录", "", "组号按锁定清单从 1 开始，括号内为命中红球数+蓝球数。", "",
-                  "| 期号 | 日期 | 开奖号码 | 实验组最多红球 | 随机组最多红球 | 实验组二等奖组号 | 随机组二等奖组号 |",
-                  "|---|---|---|---|---|---|---|"])
+                  "| 期号 | 日期 | 开奖号码 | 实验组最多红球 | 随机组最多红球 | 实验组二等奖组号 | 随机组二等奖组号 | 来源 |",
+                  "|---|---|---|---|---|---|---|---|"])
     for code, day, balls in reversed(draws):
         r, b = ticket(balls)
         best, seconds = [], []
@@ -149,7 +174,7 @@ def report(arms, draws):
             idx = max(range(len(hits)), key=lambda k: hits[k])
             best.append(f"{idx+1} ({hits[idx][0]}+{hits[idx][1]})")
             seconds.append("、".join(str(i) for i,h in enumerate(hits,1) if h==(6,0)) or "—")
-        lines.append("| " + " | ".join([code, day, balls, *best, *seconds]) + " |")
+        lines.append("| " + " | ".join([code, day, balls, *best, *seconds, sources.get(code, "—")]) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -161,9 +186,18 @@ def main():
         print("100/100 complete")
         return
     today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
-    draws = reconcile(fetch(), saved, today)
-    text = report(arms, draws)
-    for path, body in [(ledger, json.dumps(draws, indent=2)+"\n"), (ROOT/"README.md", text)]:
+    rows, name = source()
+    draws = reconcile(rows, saved, today)
+    provenance = ROOT / "sources.json"
+    sources = json.loads(provenance.read_bytes())
+    if set(sources) != {r[0] for r in saved}:
+        raise ValueError("Missing source record")
+    for code, _, _ in draws[len(saved):]:
+        sources[code] = name
+    text = report(arms, draws, sources)
+    for path, body in [(ledger, json.dumps(draws, indent=2)+"\n"),
+                       (provenance, json.dumps(sources, ensure_ascii=False, indent=2)+"\n"),
+                       (ROOT/"README.md", text)]:
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(body.encode())
         tmp.replace(path)
