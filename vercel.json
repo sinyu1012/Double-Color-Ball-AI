@@ -29,6 +29,11 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://ssq.sinyu1012.cn/",
+      "permanent": false
+    },
+    {
       "source": "/index.html",
       "destination": "https://ssq.sinyu1012.cn/",
       "permanent": false
