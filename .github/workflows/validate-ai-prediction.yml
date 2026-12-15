@@ -1,0 +1,58 @@
+name: Validate AI prediction
+run-name: "5.0 validation · ${{ inputs.period }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      period:
+        description: '待开奖期号。调用真实模型，单独留档，不替换正式预测'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python -m unittest test_generate_ai_prediction test_prediction_rules
+      - run: python -m pip install openai
+      - name: Run against the current draw in a separate directory
+        env:
+          EXPECTED_PERIOD: ${{ inputs.period }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+        run: |
+          python -u - <<'PY'
+          import os
+          from pathlib import Path
+          import generate_ai_prediction as g
+          period = os.environ["EXPECTED_PERIOD"]
+          if period != g.load_lottery_history()["next_draw"]["next_period"]:
+              raise SystemExit("期号已变化，停止验证")
+          directory = Path("validation")
+          directory.mkdir()
+          g.AI_PREDICTIONS_FILE = directory / "result.json"
+          g.PREDICTIONS_HISTORY_FILE = directory / "history.json"
+          result = g.generate_predictions()
+          result["data_source"] = "validation_only"
+          g.save_predictions(result)
+          print("validation", result["target_period"], result["generated_at"], result["status"])
+          for model in result["models"] + result["controls"]:
+              print(model["model_id"], model["coverage"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssq-validation
+          path: validation/result.json
+          if-no-files-found: error
+          retention-days: 7
