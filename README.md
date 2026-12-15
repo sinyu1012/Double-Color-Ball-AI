@@ -1,6 +1,6 @@
 # 双色球开奖与 AI 预测数据展示系统
 
-> 在线访问：[https://double-color-ball-ai.vercel.app](https://double-color-ball-ai.vercel.app)
+> 在线访问：[https://ssq.sinyu1012.cn/](https://ssq.sinyu1012.cn/)
 
 <img src="images/image1.jpg" width="70%">
 
@@ -219,32 +219,19 @@ export AI_BASE_URL="https://your-api-endpoint.com/v1"  # 可选，有默认值
 
 本网站展示的 AI 预测数据仅供参考和研究使用，不构成任何购彩建议。彩票开奖结果具有随机性，任何预测都无法保证中奖。请理性购彩，量力而行。
 
-## 🌐 部署到 Vercel
+## 🌐 正式站点与数据同步
 
-本项目已配置好 Vercel 部署，详细步骤请查看 [DEPLOYMENT.md](./DEPLOYMENT.md)
+[双色球正式站](https://ssq.sinyu1012.cn/) 由腾讯云托管。旧 Vercel 地址保留 308 永久跳转。
 
-### 快速部署
+服务器每小时第 20 分钟（北京时间）检查 GitHub 的 `main` 分支，同步以下四个文件：
 
-1. 安装 Vercel CLI: `npm install -g vercel`
-2. 登录: `vercel login`
-3. 部署: `vercel`
+- `data/lottery_history.json`
+- `data/lottery_data.json`
+- `data/ai_predictions.json`
+- `data/predictions_history.json`
 
-**不会有跨域问题！** Vercel 提供标准的 HTTP 服务，所有资源都从同一域名加载。
-
-### 特性
-
-- ✅ 免费部署
-- ✅ 自动 HTTPS
-- ✅ 全球 CDN 加速
-- ✅ 自动部署（连接 GitHub）
-- ✅ 支持自定义域名
-
-详细说明: [DEPLOYMENT.md](./DEPLOYMENT.md)
+文件全部通过校验后一起切换。同步失败时保留上一版。预测内容取决于上游生成任务，前端代码变更需要单独发布。页面仅记录匿名访问，不采集用户输入。
 
 ## 📧 反馈与支持
 
 如有问题或建议，欢迎提交 Issue 或 Pull Request。
-
-## 正式站点与数据同步
-
-正式入口 https://ssq.sinyu1012.cn/ 。旧 Vercel 地址仅做跳转。服务器每小时校验 GitHub main 分支的四个公开 JSON 文件并原子更新，校验失败继续使用上一版。页面仅记录匿名访问，不采集用户输入。
