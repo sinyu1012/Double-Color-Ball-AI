@@ -2,6 +2,9 @@
 from itertools import combinations, product
 from random import Random
 
+GENERATOR_VERSION = "5.0"
+PROMPT_PATH = f"doc/prompt{GENERATOR_VERSION}.md"
+
 ROLES = {
     "gpt-4o": "综合统计 · 比较短期和长期分布是否一致",
     "claude-sonnet-4-6": "反向审视 · 优先排查与直觉相反的数据和过拟合",

@@ -166,8 +166,8 @@ const PerformanceBoard = (() => {
     return {mount,account};
 })();
 
-if (typeof document !== 'undefined') {
-    fetch('/draws/results.json',{cache:'no-cache'}).then(r=>{
+function loadPerformanceBoard() {
+    return fetch('/draws/results.json',{cache:'no-cache'}).then(r=>{
         if (!r.ok) throw Error('results unavailable');
         return r.json();
     }).then(PerformanceBoard.mount).catch(()=>{

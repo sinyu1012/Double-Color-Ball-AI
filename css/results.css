@@ -28,7 +28,7 @@
 .issues span {grid-column:2;grid-row:1/3;font-size:12px}
 .issues a[data-real="1"] {background:#e8f2ff}
 .archive .panel:has(#verified:checked) a[data-real="0"] {display:none}
-#performance {scroll-margin-top:88px}
+#performance {scroll-margin-top:88px;margin-top:24px}
 .track-filters {justify-content:flex-start;margin:12px 0}
 #performance select {border:1px solid var(--border);background:var(--background);color:inherit;font:inherit;font-size:14px;border-radius:10px;max-width:100%;padding:8px}
 .track-scroll {overflow:auto;max-width:100%;margin-bottom:20px}

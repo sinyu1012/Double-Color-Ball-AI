@@ -27,8 +27,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LOTTERY_HISTORY_FILE = SCRIPT_DIR / "data/lottery_history.json"
 AI_PREDICTIONS_FILE = SCRIPT_DIR / "data/ai_predictions.json"
 PREDICTIONS_HISTORY_FILE = SCRIPT_DIR / "data/predictions_history.json"
-PROMPT_FILE = SCRIPT_DIR / "doc/prompt5.0.md"
-GENERATOR_VERSION = "5.0"
+PROMPT_FILE = SCRIPT_DIR / experiment.PROMPT_PATH
+GENERATOR_VERSION = experiment.GENERATOR_VERSION
 MIN_MODELS = 2
 
 

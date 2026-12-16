@@ -68,15 +68,19 @@ class ArchiveTests(unittest.TestCase):
             self.assertNotIn("26114",[r["period"] for r in records])
             self.assertEqual(len(set(r["period"] for r in records)),periods)
             sitemap=ElementTree.parse(root/"sitemap.xml")
-            self.assertEqual(len(sitemap.getroot()),pages+3)
-            home=(a.ROOT/"index.html").read_text(encoding="utf8")
-            self.assertEqual(home.count('href="/performance/"'),2)
-            self.assertNotIn('id="performance"',home)
-            self.assertNotIn('js/results.js',home)
-            board=(root/"performance/index.html").read_text(encoding="utf8")
-            for element in ("trackRows","trackChart","trackBill"):
-                self.assertIn(f'id="{element}"',board)
-            self.assertIn(a.HOME+"/performance/",[loc.text for loc in sitemap.findall(".//{*}loc")])
+            self.assertEqual(len(sitemap.getroot()),pages+2)
+            a.static_files(self.data,root)
+            home=(root/"index.html").read_text(encoding="utf8")
+            self.assertEqual(home.count('href="#performance"'),2)
+            self.assertIn('<details class="prompt-card">',home)
+            self.assertIn(a.escape((a.ROOT/a.PROMPT_PATH).read_text(encoding="utf8"),quote=False),home)
+            self.assertNotIn('arenaTitle',home)
+            self.assertIn('js/results.js',home)
+            redirect=(root/"performance/index.html").read_text(encoding="utf8")
+            self.assertIn("location.search + '#performance'",redirect)
+            for element in ("performance","trackRows","trackChart","trackBill"):
+                self.assertEqual(home.count(f'id="{element}"'),1)
+            self.assertNotIn(a.HOME+"/performance/",[loc.text for loc in sitemap.findall(".//{*}loc")])
             for loc in sitemap.findall(".//{*}loc"):
                 path=loc.text.removeprefix(a.HOME)
                 if path=="/":

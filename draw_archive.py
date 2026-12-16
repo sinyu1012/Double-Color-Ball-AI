@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
-from experiment import prize
+from experiment import GENERATOR_VERSION, PROMPT_PATH, prize
 
 HOME = "https://ssq.sinyu1012.cn"
 CWL = "https://www.cwl.gov.cn"
@@ -152,7 +152,7 @@ def shell(path, title, desc, body):
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}">
 <link rel="stylesheet" href="/css/results.css?v=6"><link rel="icon" href="/favicon.svg">
 <script defer src="/visits.js"></script></head>
-<body class="archive"><main><nav><a href="/">← 双色球首页</a><a href="/performance/">AI 实测榜</a><a href="/draws/">全部期次</a></nav>
+<body class="archive"><main><nav><a href="/">← 双色球首页</a><a href="/#performance">AI 实测榜</a><a href="/draws/">全部期次</a></nav>
 {body}
 <footer>仅作数据观察。盈亏为常规奖税前模拟，不含特别奖与派奖。历史成绩不能保证未来表现。</footer>
 </main></body></html>"""
@@ -248,7 +248,7 @@ def build(data, draws, dest):
               for p,d in reversed(pages[-10:])]
     save(dest/"draws/latest.json",json.dumps(latest,separators=(",",":")))
     save(dest/"performance/index.html", (ROOT/"performance/index.html").read_text(encoding="utf8"))
-    paths = ["/","/draws/","/performance/"] + [f"/draws/20{p}/" for p,_ in reversed(pages)]
+    paths = ["/","/draws/"] + [f"/draws/20{p}/" for p,_ in reversed(pages)]
     save(dest/"sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + "".join(f"<url><loc>{HOME}{p}</loc></url>\n" for p in paths) + "</urlset>\n")
     return len(pages),len(results)
@@ -268,8 +268,12 @@ def with_local_draws(data, official_draws):
 
 
 def static_files(data, dest):
-    for name in ("index.html", "robots.txt", "visits.js", "favicon.ico", "favicon.svg",
-                 "js/app.js", "js/components.js", "js/results.js", "js/arena.js", "js/data-loader.js",
+    home = (ROOT/"index.html").read_text(encoding="utf8")
+    prompt = (ROOT/PROMPT_PATH).read_text(encoding="utf8")
+    save(dest/"index.html", home.replace("{{GENERATOR_VERSION}}", GENERATOR_VERSION)
+         .replace("{{PROMPT_TEMPLATE}}", escape(prompt, quote=False)))
+    for name in ("robots.txt", "visits.js", "favicon.ico", "favicon.svg",
+                 "js/app.js", "js/components.js", "js/results.js", "js/data-loader.js",
                  "css/results.css", "css/style.css"):
         (dest/name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT/name, dest/name)

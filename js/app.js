@@ -1,10 +1,3 @@
-// 兼容旧版分享链接，保留测试流量等查询参数。
-function redirectPerformanceLink() {
-    if (location.hash === '#performance') location.replace('/performance/' + location.search);
-}
-redirectPerformanceLink();
-window.addEventListener('hashchange', redirectPerformanceLink);
-
 /**
  * 主应用逻辑 - 新UI版本
  */
@@ -20,12 +13,11 @@ let appData = {
 async function initApp() {
     try {
         // 加载数据
+        const boardReady = loadPerformanceBoard();
         await loadAllData();
 
         // 渲染UI
         renderHeroBanner();
-        Arena.mount([...(appData.predictionsHistory?.predictions_history || []), appData.aiPredictions],
-            appData.lotteryHistory.data);
         renderModelsGrid();
         renderHistoryTab();
 
@@ -34,6 +26,10 @@ async function initApp() {
 
         // 隐藏加载屏幕
         hideLoadingScreen();
+        await boardReady;
+        if (location.hash === '#performance') {
+            document.getElementById('performance').scrollIntoView();
+        }
     } catch (error) {
         console.error('初始化失败:', error);
         alert('数据加载失败，请刷新页面重试');

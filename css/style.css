@@ -2098,32 +2098,21 @@ body::after {
     background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>');
 }
 
-/* 5.0 paired leaderboard */
-.arena {
-    padding: clamp(14px, 2vw, 24px);
+.prompt-card {
+    margin-bottom: 24px;
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 16px;
-    margin-bottom: 24px;
-    min-width: 0;
 }
-.arena-heading { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
-.arena-heading select {
-    font: inherit;
-    font-size: 14px;
-    color: var(--foreground);
-    background: var(--background);
-    padding: 7px 10px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+.prompt-card summary { padding: 18px 22px; cursor: pointer; font-weight: 650; }
+.prompt-card pre {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 14px/1.8 ui-monospace, monospace;
 }
-.arena p, .arena details, .arena-meta { font-size: 14px; line-height: 1.7; margin-top: 8px; color: var(--foreground) }
-.arena summary { cursor: pointer; font-weight: 600 }
-.arena-scroll { overflow-x: auto; max-width: 100% }
-.arena table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
-.arena th, .arena td { white-space: nowrap; padding: 10px; text-align: right; border-bottom: 1px solid var(--border) }
-.arena tr > :first-child { position: sticky; left: 0; text-align: left; background: var(--card-bg); font-weight: 600 }
-.arena tbody tr:first-child { background: var(--background) }
+.arena-meta { font-size: 14px; line-height: 1.7; margin-top: 8px; color: var(--foreground) }
 
 .nav-items a, .mobile-nav-content a { text-decoration: none; }
 @media (min-width: 768px) and (max-width: 980px) {
