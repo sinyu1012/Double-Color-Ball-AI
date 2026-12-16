@@ -30,17 +30,17 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "https://ssq.sinyu1012.cn/",
+      "destination": "https://ssq.sinyu1012.cn/?ssq_entry=vercel",
       "permanent": true
     },
     {
       "source": "/index.html",
-      "destination": "https://ssq.sinyu1012.cn/",
+      "destination": "https://ssq.sinyu1012.cn/?ssq_entry=vercel",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "destination": "https://ssq.sinyu1012.cn/:path*",
+      "destination": "https://ssq.sinyu1012.cn/:path*?ssq_entry=vercel",
       "permanent": true
     }
   ],
