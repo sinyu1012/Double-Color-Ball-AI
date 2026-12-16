@@ -39,6 +39,36 @@
       "permanent": true
     },
     {
+      "source": "/performance/",
+      "destination": "https://ssq.sinyu1012.cn/performance/?ssq_entry=vercel",
+      "permanent": true
+    },
+    {
+      "source": "/performance",
+      "destination": "https://ssq.sinyu1012.cn/performance/?ssq_entry=vercel",
+      "permanent": true
+    },
+    {
+      "source": "/draws/",
+      "destination": "https://ssq.sinyu1012.cn/draws/?ssq_entry=vercel",
+      "permanent": true
+    },
+    {
+      "source": "/draws",
+      "destination": "https://ssq.sinyu1012.cn/draws/?ssq_entry=vercel",
+      "permanent": true
+    },
+    {
+      "source": "/draws/:issue/",
+      "destination": "https://ssq.sinyu1012.cn/draws/:issue/?ssq_entry=vercel",
+      "permanent": true
+    },
+    {
+      "source": "/draws/:issue",
+      "destination": "https://ssq.sinyu1012.cn/draws/:issue/?ssq_entry=vercel",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "destination": "https://ssq.sinyu1012.cn/:path*?ssq_entry=vercel",
       "permanent": true
