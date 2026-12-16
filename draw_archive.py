@@ -152,7 +152,7 @@ def shell(path, title, desc, body):
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}">
 <link rel="stylesheet" href="/css/results.css?v=6"><link rel="icon" href="/favicon.svg">
 <script defer src="/visits.js"></script></head>
-<body class="archive"><main><nav><a href="/">← 双色球首页</a><a href="/#performance">AI 实测榜</a><a href="/draws/">全部期次</a></nav>
+<body class="archive"><main><nav><a href="/">← 双色球首页</a><a href="/performance/">AI 实测榜</a><a href="/draws/">全部期次</a></nav>
 {body}
 <footer>仅作数据观察。盈亏为常规奖税前模拟，不含特别奖与派奖。历史成绩不能保证未来表现。</footer>
 </main></body></html>"""
@@ -247,7 +247,8 @@ def build(data, draws, dest):
     latest = [dict(period=p, date=d["date"], red_balls=d["red_balls"], blue_ball=d["blue_ball"])
               for p,d in reversed(pages[-10:])]
     save(dest/"draws/latest.json",json.dumps(latest,separators=(",",":")))
-    paths = ["/","/draws/"] + [f"/draws/20{p}/" for p,_ in reversed(pages)]
+    save(dest/"performance/index.html", (ROOT/"performance/index.html").read_text(encoding="utf8"))
+    paths = ["/","/draws/","/performance/"] + [f"/draws/20{p}/" for p,_ in reversed(pages)]
     save(dest/"sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + "".join(f"<url><loc>{HOME}{p}</loc></url>\n" for p in paths) + "</urlset>\n")
     return len(pages),len(results)

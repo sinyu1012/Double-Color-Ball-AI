@@ -16,8 +16,7 @@
     <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=5.0">
-    <link rel="stylesheet" href="css/results.css?v=6">
+    <link rel="stylesheet" href="css/style.css?v=6.1">
     <script defer src="/visits.js"></script>
 </head>
 <body>
@@ -63,6 +62,12 @@
                             </svg>
                             历史回溯
                         </button>
+                        <a class="nav-item" href="/performance/">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M3 21h18M4 18v-6h5v6m0 0V4h6v14m0 0V9h5v9"/>
+                            </svg>
+                            <span>实测榜</span>
+                        </a>
                     </div>
 
                     <!-- GitHub 开源地址 -->
@@ -107,6 +112,12 @@
                     </svg>
                     <span>历史回溯</span>
                 </button>
+                <a class="mobile-nav-item" href="/performance/">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 21h18M4 18v-6h5v6m0 0V4h6v14m0 0V9h5v9"/>
+                    </svg>
+                    <span>实测榜</span>
+                </a>
             </div>
         </div>
 
@@ -166,35 +177,6 @@
                     </div>
                 </div>
 
-                <section id="performance" class="panel" aria-labelledby="trackTitle">
-                    <div class="track-head">
-                        <div><small>开奖前存档 · 税前模拟</small><h2 id="trackTitle">AI 长期实测榜</h2></div>
-                        <a href="/draws/">历期开奖与实测 →</a>
-                    </div>
-                    <div class="track-filters">
-                        <select id="trackRange" aria-label="实测范围">
-                            <option value="0">全部实测期</option><option value="30">最近 30 期实测</option><option value="100">最近 100 期实测</option>
-                        </select>
-                        <select id="trackCohort" aria-label="参赛阵容"><option value="">所有阵容</option></select>
-                        <select id="trackSort" aria-label="排序方式"><option value="red">按组均红球</option><option value="roi">按模拟回报率</option><option value="count">按参赛期数</option></select>
-                    </div>
-                    <p id="trackStatus" role="status">正在核验实测数据…</p>
-                    <div id="trackBody" hidden>
-                        <div class="track-scroll"><table><thead><tr><th>参赛方</th><th>期数</th><th>组均红球</th><th>蓝球命中率</th><th>中奖组数</th><th>模拟盈亏</th><th>回报率</th></tr></thead><tbody id="trackRows"></tbody></table></div>
-                        <div class="track-head"><h3>如果每期都跟这 5 组</h3><select id="trackModel" aria-label="查看模型盈亏"></select></div>
-                        <div id="trackStats"></div>
-                        <p id="trackNote"></p>
-                        <div class="track-graph"><canvas id="trackChart" aria-label="累计模拟盈亏折线图" role="img"></canvas></div>
-                        <p id="trackCompare"></p>
-                        <details><summary>逐期账单与命中号码</summary><div class="track-scroll"><table>
-                            <thead><tr><th>期号 ↗</th><th>最高奖级</th><th>投入</th><th>奖金</th><th>净额</th><th>累计净额</th></tr></thead>
-                            <tbody id="trackBill"></tbody></table></div></details>
-                    </div>
-                    <details><summary>数据与计分规则</summary>
-                        <p>只收录开奖前生成、有校验标记且期号和开奖日期吻合的记录。排除随机补录、独立验证和无时间戳的旧档。每期 5 组，每组 2 元，每组只计当期最高常规奖，税前模拟，不计特别奖或派奖。缺少对应奖金时保留命中，暂不计算整段盈亏。</p>
-                        <p>每组命中几个红球取平均；蓝球命中率以组数为分母。回报率为净额除以投入。模型按请求版本分别记录，缺席期不计投入。不同阵容参赛期数可能不同，可选同一阵容公平比较。随机对照只来自实际登记的 5.0 共同期。</p>
-                    </details>
-                </section>
                 <section class="arena" aria-labelledby="arenaTitle">
                     <div class="arena-heading">
                         <h3 id="arenaTitle">AI 与随机基准 · 5.0 排行榜</h3>
@@ -519,7 +501,6 @@
     <script src="js/data-loader.js?v=20251124c"></script>
     <script src="js/components.js?v=6"></script>
     <script src="js/arena.js?v=5.0"></script>
-    <script src="js/results.js?v=6"></script>
-    <script src="js/app.js?v=6"></script>
+    <script src="js/app.js?v=6.1"></script>
 </body>
 </html>

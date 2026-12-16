@@ -68,14 +68,22 @@ class ArchiveTests(unittest.TestCase):
             self.assertNotIn("26114",[r["period"] for r in records])
             self.assertEqual(len(set(r["period"] for r in records)),periods)
             sitemap=ElementTree.parse(root/"sitemap.xml")
-            self.assertEqual(len(sitemap.getroot()),pages+2)
+            self.assertEqual(len(sitemap.getroot()),pages+3)
+            home=(a.ROOT/"index.html").read_text(encoding="utf8")
+            self.assertEqual(home.count('href="/performance/"'),2)
+            self.assertNotIn('id="performance"',home)
+            self.assertNotIn('js/results.js',home)
+            board=(root/"performance/index.html").read_text(encoding="utf8")
+            for element in ("trackRows","trackChart","trackBill"):
+                self.assertIn(f'id="{element}"',board)
+            self.assertIn(a.HOME+"/performance/",[loc.text for loc in sitemap.findall(".//{*}loc")])
             for loc in sitemap.findall(".//{*}loc"):
                 path=loc.text.removeprefix(a.HOME)
                 if path=="/":
                     continue
                 html=(root/path[1:]/"index.html").read_text(encoding="utf8")
                 self.assertIn(f'rel="canonical" href="{loc.text}"',html)
-                self.assertEqual(html.count("<h1>"),1)
+                self.assertEqual(len(re.findall(r"<h1(?: |>)",html)),1)
                 for link in re.findall('href="(/draws/[^"]*)"',html):
                     self.assertTrue((root/link[1:]/"index.html").exists())
             for r in records:

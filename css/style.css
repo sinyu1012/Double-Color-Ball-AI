@@ -2124,3 +2124,9 @@ body::after {
 .arena th, .arena td { white-space: nowrap; padding: 10px; text-align: right; border-bottom: 1px solid var(--border) }
 .arena tr > :first-child { position: sticky; left: 0; text-align: left; background: var(--card-bg); font-weight: 600 }
 .arena tbody tr:first-child { background: var(--background) }
+
+.nav-items a, .mobile-nav-content a { text-decoration: none; }
+@media (min-width: 768px) and (max-width: 980px) {
+    .nav-items { gap: 0.25rem; }
+    .nav-item { padding-inline: 0.5rem; white-space: nowrap; }
+}

@@ -9,7 +9,7 @@ python3 draw_archive.py --site --dest dist
 python3 -m http.server 8080 --directory dist
 ```
 
-在浏览器访问 `http://localhost:8080/#performance`、`/draws/` 和 `/draws/2026144/`。在线刷新追加 `--refresh`，联网核对中国福彩网单注常规奖金额。持久更新可指定 `--cache /path/to/draw_prizes.json` 和 `--data /path/to/snapshot`，先用仓库的价格快照初始化缓存。在独立目录中构建成功后再切换版本。只更新档案时省略 `--site`，生成 draws 目录与 sitemap.xml。备份价格缓存以保留超出站内滚动窗口的历史。不要直接用仓库根目录代替 dist 发布。
+在浏览器访问 `http://localhost:8080/performance/`、`/draws/` 和 `/draws/2026144/`。在线刷新追加 `--refresh`，联网核对中国福彩网单注常规奖金额。持久更新可指定 `--cache /path/to/draw_prizes.json` 和 `--data /path/to/snapshot`，先用仓库的价格快照初始化缓存。在独立目录中构建成功后再切换版本。只更新档案时省略 `--site`，生成 draws 目录与 sitemap.xml。备份价格缓存以保留超出站内滚动窗口的历史。不要直接用仓库根目录代替 dist 发布。
 
 Build draw archive 工作流会在开奖或生成预测流程结束后重新读取 main，生成静态包 ssq-static，不发布服务器。官方源不可用时保留已核对的价格，新增站内记录中奖金额缺失则暂停相应区间的盈亏统计。若两份开奖号码冲突则停止构建。静态包不含私有配置或模型接口。
 
