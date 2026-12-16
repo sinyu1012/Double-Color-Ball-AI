@@ -35,6 +35,12 @@ class ArchiveTests(unittest.TestCase):
         unknown = a.settle(record,{**self.draw,"prices":{}})["entrants"][key]
         self.assertIsNone(unknown["paid"])
 
+    def test_control_versions(self):
+        for version in ("5.0", "5.5"):
+            record = copy.deepcopy(self.record)
+            record.update(generator_version=version, controls=[dict(record["models"][0], model_id="random")])
+            self.assertIn("random", a.settle(record, self.draw)["entrants"])
+
     def test_bad_groups(self):
         for values in [dict(group_id=2), dict(blue_ball="17"), dict(red_balls=["01"]*6)]:
             record = copy.deepcopy(self.record)

@@ -586,7 +586,11 @@ class ExperimentTests(unittest.TestCase):
     def test_invalid_observation_cannot_enter_history(self):
         candidate = self.plan["options"][1][0]
         note = dict(hypothesis="none", color="blue", ball=candidate["blue_ball"], window=10, check_window=30)
-        for changes in [dict(ball="00"), dict(hypothesis="guaranteed"), dict(window=30), dict(window=True)]:
+        result = generator.experiment.observation(note, candidate, self.plan)
+        self.assertEqual(result["earlier_window"], 20)
+        self.assertEqual(result["earlier_count"], sum(
+            d["blue_ball"] == note["ball"] for d in self.lottery["data"][10:30]))
+        for changes in [dict(ball="00"), dict(hypothesis="guaranteed"), dict(window=30), dict(window=50), dict(window=True)]:
             with self.assertRaises(ValueError):
                 generator.experiment.observation({**note, **changes}, candidate, self.plan)
 
@@ -639,7 +643,7 @@ class OfflineIntegrationTests(unittest.TestCase):
 
         def respond(**kwargs):
             self.assertIn(lottery["next_draw"]["next_period"], kwargs["messages"][1]["content"])
-            self.assertIn("双色球独立预测实验 v5.0", kwargs["messages"][1]["content"])
+            self.assertIn("双色球独立预测实验 v5.5", kwargs["messages"][1]["content"])
             self.assertEqual(kwargs["timeout"], 180.0 if kwargs["model"] == "gemini-3.8-flash" else 60.0)
             payload = json.dumps({"selections": choices})
             return SimpleNamespace(model=kwargs["model"] + "-resolved", choices=[
@@ -660,7 +664,7 @@ class OfflineIntegrationTests(unittest.TestCase):
             self.assertEqual(generator.main(), 0)
             saved = json.loads(current.read_text(encoding="utf-8"))
             self.assertEqual(saved["status"], "complete")
-            self.assertEqual(saved["generator_version"], "5.0")
+            self.assertEqual(saved["generator_version"], "5.5")
             self.assertEqual([m["model_id"] for m in saved["controls"]], ["algorithm", "random"])
             for model in saved["models"]:
                 self.assertTrue(generator.experiment.verify_observations(model, plan))

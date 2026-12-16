@@ -2,7 +2,8 @@
 from itertools import combinations, product
 from random import Random
 
-GENERATOR_VERSION = "5.0"
+GENERATOR_VERSION = "5.5"
+CONTROL_VERSIONS = ("5.0", GENERATOR_VERSION)
 PROMPT_PATH = f"doc/prompt{GENERATOR_VERSION}.md"
 
 ROLES = {
@@ -23,13 +24,14 @@ def observation(item, candidate, plan):
             or ball not in (candidate["red_balls"] if color == "red" else [candidate["blue_ball"]])
             or any(type(w) is not int or w not in (10, 30, 50, 100)
                    or w > plan["sources"]["history_count"] for w in windows)
-            or windows[0] == windows[1]):
-        raise ValueError("核对假设、候选球颜色和号码、两个不同的有效窗口")
+            or windows[0] >= windows[1]):
+        raise ValueError("核对假设、候选球颜色和号码、窗口须满足 window < check_window")
     counts = plan["stats"][color][ball]["counts"]
     w, check = windows
     return dict(color=color, ball=ball, hypothesis=hypothesis, label=LABELS[hypothesis],
                 window=w, check_window=check, evidence=counts[str(w)],
-                check_count=counts[str(check)], evaluation_metric="ball_hit",
+                check_count=counts[str(check)], earlier_window=check-w,
+                earlier_count=counts[str(check)]-counts[str(w)], evaluation_metric="ball_hit",
                 falsifier="观察球未出现" if hypothesis != "none" else "仅观察，不判定假设")
 
 

@@ -16,7 +16,7 @@
     <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=6.2">
+    <link rel="stylesheet" href="css/style.css?v=6.3">
     <link rel="stylesheet" href="css/results.css?v=6.2">
     <script defer src="/visits.js"></script>
 </head>
@@ -167,6 +167,7 @@
 
                 <details class="prompt-card">
                     <summary>当前版本 Prompt · v{{GENERATOR_VERSION}}</summary>
+                    <p id="registeredVersion" hidden></p>
                     <pre>{{PROMPT_TEMPLATE}}</pre>
                 </details>
 
@@ -481,7 +482,7 @@
                 </div>
                 <details><summary>数据与计分规则</summary>
                     <p>只收录开奖前生成、有校验标记且期号和开奖日期吻合的记录。排除随机补录、独立验证和无时间戳的旧档。每期 5 组，每组 2 元，每组只计当期最高常规奖，税前模拟，不计特别奖或派奖。缺少对应奖金时保留命中，暂不计算整段盈亏。</p>
-                    <p>每组命中几个红球取平均；蓝球命中率以组数为分母。回报率为净额除以投入。模型按请求版本分别记录，缺席期不计投入。不同阵容参赛期数可能不同，可选同一阵容公平比较。随机对照只来自实际登记的 5.0 共同期。</p>
+                    <p>每组命中几个红球取平均；蓝球命中率以组数为分母。回报率为净额除以投入。模型按请求版本分别记录，缺席期不计投入。不同阵容参赛期数可能不同，可选同一阵容公平比较。随机对照只来自开奖前已登记对照组的共同期。</p>
                 </details>
             </section>
         </main>
@@ -498,8 +499,8 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="js/data-loader.js?v=20251124c"></script>
-    <script src="js/components.js?v=6"></script>
+    <script src="js/components.js?v=6.3"></script>
     <script src="js/results.js?v=6.2"></script>
-    <script src="js/app.js?v=6.2"></script>
+    <script src="js/app.js?v=6.3"></script>
 </body>
 </html>

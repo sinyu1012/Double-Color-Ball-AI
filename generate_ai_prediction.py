@@ -324,13 +324,13 @@ def _matches_model(model, config, period, draw_date, plan=None):
 
 
 def _check_controls(document):
-    if document.get("generator_version") != "5.0":
+    if document.get("generator_version") not in experiment.CONTROL_VERSIONS:
         return
     controls = document.get("controls")
     if (not isinstance(controls, list) or not all(_valid_saved_model(m) for m in controls)
             or [m["model_id"] for m in controls] != ["algorithm", "random"]
             or any(m.get("coverage") != experiment.coverage(m["predictions"]) for m in controls)):
-        raise PredictionValidationError("5.0 对照组缺失或无效，保留原始预测")
+        raise PredictionValidationError("对照组缺失或无效，保留原始预测")
 
 
 def _validate_publishable(predictions):

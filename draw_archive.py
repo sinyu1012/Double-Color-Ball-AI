@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
-from experiment import GENERATOR_VERSION, PROMPT_PATH, prize
+from experiment import CONTROL_VERSIONS, GENERATOR_VERSION, PROMPT_PATH, prize
 
 HOME = "https://ssq.sinyu1012.cn"
 CWL = "https://www.cwl.gov.cn"
@@ -87,7 +87,7 @@ def refresh(cache, first):
 def settle(record, draw):
     """No synthetic draws, post-draw records, self-reported scores or silent zeroes."""
     p = record["target_period"]
-    if (record.get("data_source") not in (None, "live") or record.get("generator_version") not in ("4.1","4.2","5.0")
+    if (record.get("data_source") not in (None, "live") or record.get("generator_version") not in ("4.1","4.2",*CONTROL_VERSIONS)
             or record.get("prediction_date") != draw["date"] or not record.get("generated_at")):
         return None
     stamp = datetime.fromisoformat(record["generated_at"].replace("Z", "+00:00"))
@@ -108,7 +108,7 @@ def settle(record, draw):
                 if (model.get("validation_status") != "passed" or model.get("target_period") != p
                         or model.get("prediction_date") != draw["date"] or key in ("algorithm", "random")):
                     continue
-            elif key not in ("algorithm","random") or record["generator_version"] != "5.0":
+            elif key not in ("algorithm","random") or record["generator_version"] not in CONTROL_VERSIONS:
                 continue
             groups = sorted(model["predictions"], key=lambda g:g["group_id"])
             if [g["group_id"] for g in groups] != list(range(1,6)):

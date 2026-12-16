@@ -35,7 +35,7 @@ jobs:
           python-version: '3.x'
 
       - name: Offline regression tests
-        run: python3 -m unittest test_generate_ai_prediction test_prediction_rules
+        run: python3 -m unittest test_generate_ai_prediction test_prediction_rules test_draw_archive
 
       - name: Compute checkpoint scope
         if: ${{ !inputs.check_only }}

@@ -109,6 +109,12 @@ function renderModelsGrid() {
 
     // 检测预测期号是否已开奖
     const targetPeriod = appData.aiPredictions.target_period;
+    const registered = document.getElementById('registeredVersion');
+    const version = appData.aiPredictions.generator_version;
+    if (registered && version) {
+        registered.textContent = `第 ${targetPeriod} 期已登记的预测使用 v${version}。`;
+        registered.hidden = false;
+    }
     const expected = appData.lotteryHistory?.next_draw?.next_period;
     const { models, status, failures } = appData.aiPredictions;
     const notices = [];

@@ -1,5 +1,5 @@
 name: Validate AI prediction
-run-name: "5.0 validation · ${{ inputs.period }}"
+run-name: "5.5 validation · ${{ inputs.period }}"
 
 on:
   workflow_dispatch:

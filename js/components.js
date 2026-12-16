@@ -124,7 +124,9 @@ const Components = {
                 detail.className = 'arena-meta';
                 const color = note.color === 'red' ? '红' : '蓝';
                 detail.textContent = note.label + ' · ' + color + note.ball + ' 近' + note.window +
-                    '期出现' + note.evidence + '次，近' + note.check_window + '期出现' + note.check_count + '次';
+                    '期出现' + note.evidence + '次' + (Number.isInteger(note.earlier_count)
+                        ? '，此前' + note.earlier_window + '期出现' + note.earlier_count + '次'
+                        : '，近' + note.check_window + '期出现' + note.check_count + '次');
                 if (actualResult) {
                     const hit = note.color === 'red' ? actualResult.red_balls.includes(note.ball) : actualResult.blue_ball === note.ball;
                     detail.textContent += hit ? ' · 已出现' : ' · 未出现';
