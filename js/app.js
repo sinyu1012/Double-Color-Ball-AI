@@ -116,19 +116,12 @@ function renderModelsGrid() {
         registered.hidden = false;
     }
     const expected = appData.lotteryHistory?.next_draw?.next_period;
-    const { models, status, failures } = appData.aiPredictions;
-    const notices = [];
+    const { models } = appData.aiPredictions;
     if (expected && expected !== targetPeriod) {
-        notices.push(`第 ${expected} 期预测尚未发布。下方为第 ${targetPeriod} 期记录。`);
-    }
-    if (status === 'partial' && Array.isArray(failures) && failures.length) {
-        notices.push(`第 ${targetPeriod} 期已有 ${models.length}/${models.length + failures.length} 个模型通过校验，缺少 ${failures.join('、')}。`);
-    }
-    if (notices.length) {
         const note = document.createElement('div');
         note.className = 'drawn-status-banner';
         note.setAttribute('role', 'status');
-        note.textContent = notices.join(' ');
+        note.textContent = `第 ${expected} 期预测尚未发布。下方为第 ${targetPeriod} 期记录。`;
         modelsGridEl.appendChild(note);
     }
     const latestDraw = appData.lotteryHistory?.data?.[0];
