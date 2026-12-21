@@ -12,67 +12,22 @@
     {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
       ]
     }
   ],
   "redirects": [
-    {
-      "source": "/",
-      "destination": "https://ssq.sinyu1012.cn/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/index.html",
-      "destination": "https://ssq.sinyu1012.cn/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/performance/",
-      "destination": "https://ssq.sinyu1012.cn/performance/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/performance",
-      "destination": "https://ssq.sinyu1012.cn/performance/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/draws/",
-      "destination": "https://ssq.sinyu1012.cn/draws/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/draws",
-      "destination": "https://ssq.sinyu1012.cn/draws/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/draws/:issue/",
-      "destination": "https://ssq.sinyu1012.cn/draws/:issue/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/draws/:issue",
-      "destination": "https://ssq.sinyu1012.cn/draws/:issue/?ssq_entry=vercel",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "destination": "https://ssq.sinyu1012.cn/:path*?ssq_entry=vercel",
-      "permanent": true
-    }
+    { "source": "/", "destination": "https://ssq.sinyu1012.cn/", "permanent": true },
+    { "source": "/index.html", "destination": "https://ssq.sinyu1012.cn/", "permanent": true },
+    { "source": "/performance/", "destination": "https://ssq.sinyu1012.cn/performance/", "permanent": true },
+    { "source": "/performance", "destination": "https://ssq.sinyu1012.cn/performance/", "permanent": true },
+    { "source": "/draws/", "destination": "https://ssq.sinyu1012.cn/draws/", "permanent": true },
+    { "source": "/draws", "destination": "https://ssq.sinyu1012.cn/draws/", "permanent": true },
+    { "source": "/draws/:issue/", "destination": "https://ssq.sinyu1012.cn/draws/:issue/", "permanent": true },
+    { "source": "/draws/:issue", "destination": "https://ssq.sinyu1012.cn/draws/:issue/", "permanent": true },
+    { "source": "/:path*", "destination": "https://ssq.sinyu1012.cn/:path*", "permanent": true }
   ],
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- vercel.json"
 }
