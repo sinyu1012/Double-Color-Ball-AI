@@ -1,9 +1,9 @@
 {
-  "target_period": "26148",
-  "prediction_date": "2026-12-24",
-  "input_fingerprint": "d5859b1ac99e5146c41219a220e96257eaafa1512c8ab9ab5639d68b6e1fd7e7",
+  "target_period": "26149",
+  "prediction_date": "2026-12-27",
+  "input_fingerprint": "02f22a2f521c9e7c862c029e28d21aa199d415f6fb105f44fe3803f089a70135",
   "generator_version": "5.5",
-  "generated_at": "2026-12-23T05:19:44+00:00",
+  "generated_at": "2026-12-25T05:08:03+00:00",
   "status": "partial",
   "failures": [
     "deepseek-v4-flash"
@@ -14,89 +14,86 @@
       "model_name": "程序穷举",
       "predictions": [
         {
-          "candidate_id": "1-07",
+          "candidate_id": "1-06",
           "group_id": 1,
           "strategy": "增强型热号追随者",
           "red_balls": [
             "02",
+            "09",
             "10",
             "15",
-            "22",
             "30",
             "31"
           ],
-          "blue_ball": "01",
-          "description": "02热度30、调整分30.0；区间2-2-2；蓝球01近20期1次"
+          "blue_ball": "08",
+          "description": "02热度27、调整分27.0；区间3-1-2；蓝球08近20期4次"
         },
         {
-          "candidate_id": "2-04",
+          "candidate_id": "2-01",
           "group_id": 2,
           "strategy": "增强型冷号逆向者",
           "red_balls": [
             "01",
-            "16",
-            "23",
+            "03",
+            "08",
+            "24",
             "25",
-            "26",
-            "28"
+            "26"
           ],
-          "blue_ball": "03",
-          "description": "01遗漏5期；奇偶3:3、大小4:2；尾数5种；蓝球03遗漏8期"
+          "blue_ball": "05",
+          "description": "01遗漏6期；奇偶3:3、大小3:3；尾数6种；蓝球05遗漏12期"
         },
         {
-          "candidate_id": "3-01",
+          "candidate_id": "3-06",
           "group_id": 3,
           "strategy": "增强型平衡策略师",
           "red_balls": [
             "03",
-            "06",
-            "12",
+            "05",
+            "16",
             "18",
-            "29",
-            "33"
+            "28",
+            "31"
           ],
-          "blue_ball": "02",
-          "description": "奇偶3:3、大小3:3；和值101、连号0对；区间2-2-2；蓝球02近20期2次"
+          "blue_ball": "13",
+          "description": "奇偶3:3、大小3:3；和值101、连号0对；区间2-2-2；蓝球13近20期2次"
         },
         {
-          "candidate_id": "4-07",
+          "candidate_id": "4-02",
           "group_id": 4,
           "strategy": "增强型周期理论家",
           "red_balls": [
-            "11",
+            "04",
+            "13",
             "17",
-            "19",
+            "23",
             "31",
-            "32",
             "33"
           ],
-          "blue_ball": "13",
-          "description": "11趋势+5.0、周期分+25.0；蓝球13遗漏14期、平均空期18.7期"
+          "blue_ball": "15",
+          "description": "04趋势+20.0、周期分+20.0；蓝球15遗漏17期、平均空期17.6期"
         },
         {
-          "candidate_id": "5-06",
+          "candidate_id": "5-03",
           "group_id": 5,
           "strategy": "增强型综合决策者",
           "red_balls": [
-            "07",
-            "10",
+            "09",
             "13",
+            "15",
+            "22",
             "24",
-            "27",
             "32"
           ],
-          "blue_ball": "07",
-          "description": "07综合47.6；奇偶3:3、大小3:3；和值113；蓝球07综合37.2",
-          "adjustments": [
-            "红球原候选池8球不足8个合法组合，按策略得分降序扩池至9球；硬约束保持不变"
-          ]
+          "blue_ball": "02",
+          "description": "09综合43.6；奇偶3:3、大小3:3；和值115；蓝球02综合45.8"
         }
       ],
       "coverage": {
         "blue_count": 5,
-        "max_overlap": 1,
-        "overlap_squares": 4,
-        "red_count": 26
+        "max_overlap": 2,
+        "overlap_squares": 10,
+        "red_count": 23
       }
     },
     {
@@ -106,78 +103,78 @@
         {
           "group_id": 1,
           "red_balls": [
-            "11",
-            "13",
+            "04",
+            "07",
+            "15",
             "16",
-            "25",
-            "28",
-            "30"
+            "24",
+            "25"
           ],
-          "blue_ball": "09",
+          "blue_ball": "01",
           "strategy": "均匀随机",
           "description": "按期号固定种子，从全号码空间抽取"
         },
         {
           "group_id": 2,
           "red_balls": [
-            "01",
             "07",
-            "12",
-            "13",
+            "09",
+            "10",
             "17",
-            "28"
+            "30",
+            "32"
           ],
-          "blue_ball": "15",
+          "blue_ball": "14",
           "strategy": "均匀随机",
           "description": "按期号固定种子，从全号码空间抽取"
         },
         {
           "group_id": 3,
           "red_balls": [
-            "04",
-            "17",
-            "19",
-            "20",
-            "30",
+            "09",
+            "15",
+            "18",
+            "23",
+            "24",
             "31"
           ],
-          "blue_ball": "14",
+          "blue_ball": "10",
           "strategy": "均匀随机",
           "description": "按期号固定种子，从全号码空间抽取"
         },
         {
           "group_id": 4,
           "red_balls": [
-            "04",
-            "12",
-            "13",
-            "16",
-            "21",
-            "27"
+            "03",
+            "08",
+            "09",
+            "18",
+            "29",
+            "30"
           ],
-          "blue_ball": "16",
+          "blue_ball": "14",
           "strategy": "均匀随机",
           "description": "按期号固定种子，从全号码空间抽取"
         },
         {
           "group_id": 5,
           "red_balls": [
+            "04",
+            "06",
             "07",
-            "08",
-            "09",
-            "11",
-            "13",
-            "21"
+            "25",
+            "29",
+            "30"
           ],
-          "blue_ball": "14",
+          "blue_ball": "05",
           "strategy": "均匀随机",
           "description": "按期号固定种子，从全号码空间抽取"
         }
       ],
       "coverage": {
         "blue_count": 4,
-        "max_overlap": 2,
-        "overlap_squares": 27,
+        "max_overlap": 3,
+        "overlap_squares": 31,
         "red_count": 18
       }
     }
@@ -197,28 +194,28 @@
           "red_balls": [
             "10",
             "15",
-            "22",
+            "17",
             "30",
             "31",
             "32"
           ],
-          "blue_ball": "01",
-          "description": "10热度54、调整分27.0；区间1-2-3；蓝球01近20期1次"
+          "blue_ball": "10",
+          "description": "10热度54、调整分54.0；区间1-2-3；蓝球10近20期2次"
         },
         {
-          "candidate_id": "2-03",
+          "candidate_id": "2-06",
           "group_id": 2,
           "strategy": "增强型冷号逆向者",
           "red_balls": [
             "01",
-            "08",
+            "03",
             "18",
-            "20",
-            "23",
-            "25"
+            "25",
+            "26",
+            "28"
           ],
-          "blue_ball": "05",
-          "description": "01遗漏5期；奇偶3:3、大小4:2；尾数5种；蓝球05遗漏11期"
+          "blue_ball": "02",
+          "description": "01遗漏6期；奇偶3:3、大小4:2；尾数5种；蓝球02遗漏8期"
         },
         {
           "candidate_id": "3-03",
@@ -236,34 +233,34 @@
           "description": "奇偶3:3、大小3:3；和值101、连号0对；区间2-2-2；蓝球08近20期4次"
         },
         {
-          "candidate_id": "4-06",
+          "candidate_id": "4-08",
           "group_id": 4,
           "strategy": "增强型周期理论家",
           "red_balls": [
+            "04",
             "10",
-            "15",
             "17",
-            "19",
+            "23",
             "32",
             "33"
           ],
-          "blue_ball": "03",
-          "description": "10趋势+25.0、周期分+25.0；蓝球03遗漏8期、平均空期11.9期"
+          "blue_ball": "08",
+          "description": "04趋势+20.0、周期分+20.0；蓝球08遗漏4期、平均空期11.7期"
         },
         {
-          "candidate_id": "5-05",
+          "candidate_id": "5-02",
           "group_id": 5,
           "strategy": "增强型综合决策者",
           "red_balls": [
-            "07",
             "10",
+            "13",
             "15",
+            "22",
             "24",
-            "31",
-            "32"
+            "31"
           ],
-          "blue_ball": "10",
-          "description": "07综合47.6；奇偶3:3、大小3:3；和值119；蓝球10综合38.1"
+          "blue_ball": "08",
+          "description": "10综合61.6；奇偶3:3、大小3:3；和值115；蓝球08综合54.7"
         }
       ],
       "observations": {
@@ -282,16 +279,16 @@
           "falsifier": "观察球未出现"
         },
         "2": {
-          "color": "blue",
-          "ball": "05",
+          "color": "red",
+          "ball": "28",
           "hypothesis": "cold",
           "label": "低频回升",
           "window": 10,
           "check_window": 30,
-          "evidence": 0,
+          "evidence": 1,
           "check_count": 2,
           "earlier_window": 20,
-          "earlier_count": 2,
+          "earlier_count": 1,
           "evaluation_metric": "ball_hit",
           "falsifier": "观察球未出现"
         },
@@ -311,42 +308,42 @@
         },
         "4": {
           "color": "blue",
-          "ball": "03",
-          "hypothesis": "none",
-          "label": "无可靠信号",
-          "window": 10,
-          "check_window": 30,
-          "evidence": 1,
-          "check_count": 2,
-          "earlier_window": 20,
-          "earlier_count": 1,
-          "evaluation_metric": "ball_hit",
-          "falsifier": "仅观察，不判定假设"
-        },
-        "5": {
-          "color": "red",
-          "ball": "07",
+          "ball": "08",
           "hypothesis": "none",
           "label": "无可靠信号",
           "window": 10,
           "check_window": 30,
           "evidence": 2,
-          "check_count": 5,
+          "check_count": 4,
           "earlier_window": 20,
-          "earlier_count": 3,
+          "earlier_count": 2,
+          "evaluation_metric": "ball_hit",
+          "falsifier": "仅观察，不判定假设"
+        },
+        "5": {
+          "color": "blue",
+          "ball": "08",
+          "hypothesis": "none",
+          "label": "无可靠信号",
+          "window": 10,
+          "check_window": 30,
+          "evidence": 2,
+          "check_count": 4,
+          "earlier_window": 20,
+          "earlier_count": 2,
           "evaluation_metric": "ball_hit",
           "falsifier": "仅观察，不判定假设"
         }
       },
       "coverage": {
-        "blue_count": 5,
-        "max_overlap": 4,
-        "overlap_squares": 40,
+        "blue_count": 3,
+        "max_overlap": 3,
+        "overlap_squares": 28,
         "red_count": 20
       },
       "role": "综合统计 · 比较短期和长期分布是否一致",
-      "target_period": "26148",
-      "prediction_date": "2026-12-24"
+      "target_period": "26149",
+      "prediction_date": "2026-12-27"
     },
     {
       "model_id": "claude-sonnet-4-6",
@@ -356,19 +353,19 @@
       "validation_status": "passed",
       "predictions": [
         {
-          "candidate_id": "1-01",
+          "candidate_id": "1-07",
           "group_id": 1,
           "strategy": "增强型热号追随者",
           "red_balls": [
-            "02",
+            "09",
             "10",
-            "13",
-            "15",
-            "22",
+            "17",
+            "30",
+            "31",
             "32"
           ],
-          "blue_ball": "08",
-          "description": "02热度30、调整分30.0；区间2-3-1；蓝球08近20期4次"
+          "blue_ball": "02",
+          "description": "09热度30、调整分30.0；区间2-1-3；蓝球02近20期2次"
         },
         {
           "candidate_id": "2-01",
@@ -376,14 +373,14 @@
           "strategy": "增强型冷号逆向者",
           "red_balls": [
             "01",
+            "03",
             "08",
-            "23",
             "24",
             "25",
             "26"
           ],
-          "blue_ball": "11",
-          "description": "01遗漏5期；奇偶3:3、大小4:2；尾数6种；蓝球11遗漏15期"
+          "blue_ball": "05",
+          "description": "01遗漏6期；奇偶3:3、大小3:3；尾数6种；蓝球05遗漏12期"
         },
         {
           "candidate_id": "3-03",
@@ -401,120 +398,117 @@
           "description": "奇偶3:3、大小3:3；和值101、连号0对；区间2-2-2；蓝球08近20期4次"
         },
         {
-          "candidate_id": "4-06",
+          "candidate_id": "4-02",
           "group_id": 4,
           "strategy": "增强型周期理论家",
           "red_balls": [
-            "10",
-            "15",
+            "04",
+            "13",
             "17",
-            "19",
-            "32",
+            "23",
+            "31",
             "33"
           ],
-          "blue_ball": "03",
-          "description": "10趋势+25.0、周期分+25.0；蓝球03遗漏8期、平均空期11.9期"
+          "blue_ball": "15",
+          "description": "04趋势+20.0、周期分+20.0；蓝球15遗漏17期、平均空期17.6期"
         },
         {
-          "candidate_id": "5-04",
+          "candidate_id": "5-02",
           "group_id": 5,
           "strategy": "增强型综合决策者",
           "red_balls": [
-            "07",
+            "10",
             "13",
             "15",
+            "22",
             "24",
-            "27",
-            "30"
+            "31"
           ],
-          "blue_ball": "02",
-          "description": "07综合47.6；奇偶4:2、大小3:3；和值116；蓝球02综合43.9",
-          "adjustments": [
-            "红球原候选池8球不足8个合法组合，按策略得分降序扩池至9球；硬约束保持不变"
-          ]
+          "blue_ball": "08",
+          "description": "10综合61.6；奇偶3:3、大小3:3；和值115；蓝球08综合54.7"
         }
       ],
       "observations": {
         "1": {
           "color": "red",
-          "ball": "10",
-          "hypothesis": "hot",
-          "label": "高频延续",
+          "ball": "09",
+          "hypothesis": "none",
+          "label": "无可靠信号",
           "window": 10,
           "check_window": 30,
-          "evidence": 5,
-          "check_count": 12,
+          "evidence": 2,
+          "check_count": 7,
           "earlier_window": 20,
-          "earlier_count": 7,
+          "earlier_count": 5,
           "evaluation_metric": "ball_hit",
-          "falsifier": "观察球未出现"
+          "falsifier": "仅观察，不判定假设"
         },
         "2": {
           "color": "red",
-          "ball": "26",
+          "ball": "24",
           "hypothesis": "cold",
           "label": "低频回升",
           "window": 10,
           "check_window": 30,
           "evidence": 0,
-          "check_count": 6,
-          "earlier_window": 20,
-          "earlier_count": 6,
-          "evaluation_metric": "ball_hit",
-          "falsifier": "观察球未出现"
-        },
-        "3": {
-          "color": "blue",
-          "ball": "08",
-          "hypothesis": "stable",
-          "label": "跨窗口稳定",
-          "window": 10,
-          "check_window": 30,
-          "evidence": 2,
-          "check_count": 4,
+          "check_count": 2,
           "earlier_window": 20,
           "earlier_count": 2,
           "evaluation_metric": "ball_hit",
           "falsifier": "观察球未出现"
         },
-        "4": {
-          "color": "blue",
-          "ball": "03",
-          "hypothesis": "cold",
-          "label": "低频回升",
+        "3": {
+          "color": "red",
+          "ball": "11",
+          "hypothesis": "none",
+          "label": "无可靠信号",
           "window": 10,
           "check_window": 30,
           "evidence": 1,
-          "check_count": 2,
+          "check_count": 4,
           "earlier_window": 20,
-          "earlier_count": 1,
+          "earlier_count": 3,
           "evaluation_metric": "ball_hit",
-          "falsifier": "观察球未出现"
+          "falsifier": "仅观察，不判定假设"
+        },
+        "4": {
+          "color": "red",
+          "ball": "04",
+          "hypothesis": "none",
+          "label": "无可靠信号",
+          "window": 10,
+          "check_window": 30,
+          "evidence": 2,
+          "check_count": 6,
+          "earlier_window": 20,
+          "earlier_count": 4,
+          "evaluation_metric": "ball_hit",
+          "falsifier": "仅观察，不判定假设"
         },
         "5": {
           "color": "red",
-          "ball": "27",
+          "ball": "22",
           "hypothesis": "none",
           "label": "无可靠信号",
           "window": 10,
           "check_window": 30,
           "evidence": 3,
-          "check_count": 7,
+          "check_count": 8,
           "earlier_window": 20,
-          "earlier_count": 4,
+          "earlier_count": 5,
           "evaluation_metric": "ball_hit",
           "falsifier": "仅观察，不判定假设"
         }
       },
       "coverage": {
         "blue_count": 4,
-        "max_overlap": 3,
-        "overlap_squares": 17,
-        "red_count": 23
+        "max_overlap": 2,
+        "overlap_squares": 23,
+        "red_count": 21
       },
       "role": "反向审视 · 优先排查与直觉相反的数据和过拟合",
-      "target_period": "26148",
-      "prediction_date": "2026-12-24"
+      "target_period": "26149",
+      "prediction_date": "2026-12-27"
     },
     {
       "model_id": "gemini-3.8-flash",
@@ -524,82 +518,79 @@
       "validation_status": "passed",
       "predictions": [
         {
-          "candidate_id": "1-04",
+          "candidate_id": "1-01",
           "group_id": 1,
           "strategy": "增强型热号追随者",
           "red_balls": [
             "02",
+            "09",
             "10",
-            "13",
-            "22",
-            "30",
-            "31"
+            "15",
+            "31",
+            "32"
           ],
-          "blue_ball": "03",
-          "description": "02热度30、调整分30.0；区间2-2-2；蓝球03近20期1次"
+          "blue_ball": "08",
+          "description": "02热度27、调整分27.0；区间3-1-2；蓝球08近20期4次"
         },
         {
-          "candidate_id": "2-01",
+          "candidate_id": "2-02",
           "group_id": 2,
           "strategy": "增强型冷号逆向者",
           "red_balls": [
             "01",
-            "08",
-            "23",
-            "24",
-            "25",
-            "26"
+            "03",
+            "06",
+            "16",
+            "18",
+            "25"
           ],
-          "blue_ball": "11",
-          "description": "01遗漏5期；奇偶3:3、大小4:2；尾数6种；蓝球11遗漏15期"
+          "blue_ball": "03",
+          "description": "01遗漏6期；奇偶3:3、大小2:4；尾数5种；蓝球03遗漏9期"
         },
         {
-          "candidate_id": "3-06",
+          "candidate_id": "3-07",
           "group_id": 3,
           "strategy": "增强型平衡策略师",
           "red_balls": [
             "03",
-            "11",
             "12",
             "14",
-            "28",
+            "23",
+            "24",
             "33"
           ],
-          "blue_ball": "12",
-          "description": "奇偶3:3、大小2:4；和值101、连号1对；区间2-2-2；蓝球12近20期2次"
+          "blue_ball": "14",
+          "description": "奇偶3:3、大小3:3；和值109、连号1对；区间1-2-3；蓝球14近20期2次"
         },
         {
-          "candidate_id": "4-03",
+          "candidate_id": "4-04",
           "group_id": 4,
           "strategy": "增强型周期理论家",
           "red_balls": [
-            "11",
-            "15",
+            "04",
+            "10",
             "17",
-            "19",
             "31",
-            "32"
+            "32",
+            "33"
           ],
-          "blue_ball": "15",
-          "description": "11趋势+5.0、周期分+25.0；蓝球15遗漏16期、平均空期17.6期"
+          "blue_ball": "11",
+          "description": "04趋势+20.0、周期分+20.0；蓝球11遗漏16期、平均空期13.9期"
         },
         {
           "candidate_id": "5-06",
           "group_id": 5,
           "strategy": "增强型综合决策者",
           "red_balls": [
-            "07",
+            "09",
             "10",
             "13",
+            "22",
             "24",
-            "27",
-            "32"
+            "31"
           ],
           "blue_ball": "07",
-          "description": "07综合47.6；奇偶3:3、大小3:3；和值113；蓝球07综合37.2",
-          "adjustments": [
-            "红球原候选池8球不足8个合法组合，按策略得分降序扩池至9球；硬约束保持不变"
-          ]
+          "description": "09综合43.6；奇偶3:3、大小3:3；和值109；蓝球07综合37.2"
         }
       ],
       "observations": {
@@ -619,23 +610,9 @@
         },
         "2": {
           "color": "red",
-          "ball": "26",
+          "ball": "03",
           "hypothesis": "cold",
           "label": "低频回升",
-          "window": 10,
-          "check_window": 30,
-          "evidence": 0,
-          "check_count": 6,
-          "earlier_window": 20,
-          "earlier_count": 6,
-          "evaluation_metric": "ball_hit",
-          "falsifier": "观察球未出现"
-        },
-        "3": {
-          "color": "red",
-          "ball": "28",
-          "hypothesis": "stable",
-          "label": "跨窗口稳定",
           "window": 10,
           "check_window": 30,
           "evidence": 1,
@@ -645,44 +622,58 @@
           "evaluation_metric": "ball_hit",
           "falsifier": "观察球未出现"
         },
-        "4": {
+        "3": {
           "color": "red",
-          "ball": "15",
-          "hypothesis": "hot",
-          "label": "高频延续",
-          "window": 10,
-          "check_window": 30,
-          "evidence": 5,
-          "check_count": 6,
-          "earlier_window": 20,
-          "earlier_count": 1,
-          "evaluation_metric": "ball_hit",
-          "falsifier": "观察球未出现"
-        },
-        "5": {
-          "color": "blue",
-          "ball": "07",
+          "ball": "24",
           "hypothesis": "cold",
           "label": "低频回升",
           "window": 10,
           "check_window": 30,
           "evidence": 0,
-          "check_count": 0,
+          "check_count": 2,
           "earlier_window": 20,
-          "earlier_count": 0,
+          "earlier_count": 2,
+          "evaluation_metric": "ball_hit",
+          "falsifier": "观察球未出现"
+        },
+        "4": {
+          "color": "red",
+          "ball": "04",
+          "hypothesis": "stable",
+          "label": "跨窗口稳定",
+          "window": 10,
+          "check_window": 30,
+          "evidence": 2,
+          "check_count": 6,
+          "earlier_window": 20,
+          "earlier_count": 4,
+          "evaluation_metric": "ball_hit",
+          "falsifier": "观察球未出现"
+        },
+        "5": {
+          "color": "red",
+          "ball": "22",
+          "hypothesis": "hot",
+          "label": "高频延续",
+          "window": 10,
+          "check_window": 30,
+          "evidence": 3,
+          "check_count": 8,
+          "earlier_window": 20,
+          "earlier_count": 5,
           "evaluation_metric": "ball_hit",
           "falsifier": "观察球未出现"
         }
       },
       "coverage": {
         "blue_count": 5,
-        "max_overlap": 2,
-        "overlap_squares": 8,
-        "red_count": 24
+        "max_overlap": 3,
+        "overlap_squares": 25,
+        "red_count": 21
       },
       "role": "组合分析 · 关注五组之间的号码覆盖与重复",
-      "target_period": "26148",
-      "prediction_date": "2026-12-24"
+      "target_period": "26149",
+      "prediction_date": "2026-12-27"
     }
   ]
 }
